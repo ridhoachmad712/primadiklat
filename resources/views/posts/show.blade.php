@@ -45,7 +45,7 @@
         <nav class="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-brand-700">Beranda</a>
             <x-heroicon-m-chevron-right class="size-3.5 text-slate-300"/>
-            <a href="{{ route('posts.index') }}" class="hover:text-brand-700">Berita</a>
+            <a href="{{ route('posts.index') }}" class="hover:text-brand-700">Materi Bimtek</a>
         </nav>
         <a href="{{ route('posts.index', ['kategori' => $post->category]) }}" class="eyebrow">{{ $post->category_label }}</a>
         <h1 class="mt-3 text-3xl leading-tight font-extrabold sm:text-4xl">{{ $post->title }}</h1>
@@ -88,7 +88,7 @@
 
 @if($latest->isNotEmpty())
 <section class="container-x border-t border-slate-200 py-14">
-    <h2 class="text-xl font-bold">Artikel lainnya</h2>
+    <h2 class="text-xl font-bold">Materi lainnya</h2>
     <div class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         @foreach($latest as $p)<x-post-card :post="$p"/>@endforeach
     </div>

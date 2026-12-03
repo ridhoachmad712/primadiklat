@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Berita & Artikel')
-@section('description', 'Berita kegiatan, artikel, info regulasi, dan pengumuman terbaru seputar bimtek dan diklat aparatur.')
+@section('title', 'Materi Bimtek')
+@section('description', 'Materi bimtek, artikel, info regulasi, dan pengumuman seputar bimtek dan diklat aparatur.')
 
 @section('content')
-<x-page-header title="Berita & Artikel" eyebrow="Publikasi" subtitle="Kabar kegiatan, info regulasi, dan artikel seputar pengembangan kompetensi aparatur." :crumbs="['Berita' => null]">
+<x-page-header title="Materi Bimtek" eyebrow="Publikasi" subtitle="Materi, info regulasi, dan artikel seputar pengembangan kompetensi aparatur." :crumbs="['Materi Bimtek' => null]">
     <div class="chip-row mt-6">
         <a href="{{ route('posts.index') }}" @class(['tap rounded-full px-3.5 py-1.5 text-sm font-medium', 'bg-slate-900 text-white' => ! $category, 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50' => $category])>Semua</a>
         @foreach(\App\Models\Post::CATEGORIES as $key => $label)

@@ -23,63 +23,6 @@ class RegistrationController extends Controller
 {
     public const MAX_PARTICIPANTS = 20;
 
-    /** Open schedule: participant picks topic, date and venue (Jadwal Bimtek tahunan). */
-    public function openCreate(Request $request)
-    {
-        $topics = Topic::active()->with('category')->get();
-        $dates = ScheduleDate::open()->get();
-        $venues = Venue::active()->get();
-
-        // Pre-select from query string (?tema=slug&tanggal=Y-m-d&hotel=id&kota=Name).
-        $selected = [
-            'topic' => optional($topics->firstWhere('slug', $request->query('tema')))->id,
-            'schedule_date_id' => optional($dates->first(fn ($d) => $d->start_date->toDateString() === $request->query('tanggal')))->id,
-            'venue_id' => optional($venues->first(fn ($v) => (string) $v->id === (string) $request->query('hotel'))
-                ?? $venues->first(fn ($v) => strcasecmp($v->city, (string) $request->query('kota')) === 0))->id,
-        ];
-
-        return view('registrations.open', compact('topics', 'dates', 'venues', 'selected'));
-    }
-
-    public function openStore(Request $request)
-    {
-        if (filled($request->input('website'))) {
-            return redirect()->route('home');
-        }
-
-        $data = $request->validate([
-            'topic' => ['required', 'string'],
-            'custom_topic' => ['nullable', 'required_if:topic,other', 'string', 'min:5', 'max:200'],
-            'schedule_date_id' => ['required', 'integer'],
-            'venue_id' => ['required', Rule::exists('venues', 'id')->where('is_active', true)],
-            ...$this->participantRules(),
-        ], [
-            ...$this->messages(),
-            'topic.required' => 'Pilih tema bimtek.',
-            'custom_topic.required_if' => 'Tuliskan tema yang Anda usulkan.',
-            'schedule_date_id.required' => 'Pilih tanggal pelaksanaan.',
-            'venue_id.required' => 'Pilih kota dan hotel pelaksanaan.',
-        ], [...$this->attributes(), 'custom_topic' => 'tema usulan', 'venue_id' => 'hotel']);
-
-        $date = ScheduleDate::open()->find($data['schedule_date_id']);
-        if (! $date) {
-            return back()->withErrors(['schedule_date_id' => 'Tanggal tersebut sudah tidak menerima pendaftaran. Silakan pilih tanggal lain.'])->withInput();
-        }
-
-        if ($data['topic'] === 'other') {
-            $topic = trim($data['custom_topic']);
-        } else {
-            $topic = Topic::active()->find($data['topic']);
-            if (! $topic) {
-                return back()->withErrors(['topic' => 'Tema tidak tersedia.'])->withInput();
-            }
-        }
-
-        $training = DB::transaction(fn () => Training::forSelection($topic, $date, Venue::findOrFail($data['venue_id'])));
-
-        return $this->createBatch($training, $data, null, null);
-    }
-
     /** Fixed classes created by admin (with their own price packages). */
     public function create(Training $training)
     {

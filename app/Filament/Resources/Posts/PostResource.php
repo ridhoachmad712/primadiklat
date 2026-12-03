@@ -97,11 +97,11 @@ class PostResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Konten Website';
 
-    protected static ?string $navigationLabel = 'Berita & Artikel';
+    protected static ?string $navigationLabel = 'Materi Bimtek';
 
-    protected static ?string $modelLabel = 'artikel';
+    protected static ?string $modelLabel = 'materi';
 
-    protected static ?string $pluralModelLabel = 'Berita & Artikel';
+    protected static ?string $pluralModelLabel = 'Materi Bimtek';
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -120,7 +120,7 @@ class PostResource extends Resource
                                 $set('slug', Str::slug((string) $state));
                             }
                         }),
-                    TextInput::make('slug')->prefix(url('/berita').'/')->required()->unique(ignoreRecord: true)->live(debounce: 800),
+                    TextInput::make('slug')->prefix(url('/materi-bimtek').'/')->required()->unique(ignoreRecord: true)->live(debounce: 800),
                     Textarea::make('excerpt')->label('Ringkasan')->rows(2)->maxLength(300)->live(debounce: 800),
                     RichEditor::make('content')->label('Isi')
                         ->live(debounce: 1200)

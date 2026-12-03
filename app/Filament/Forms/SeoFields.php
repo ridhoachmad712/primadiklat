@@ -102,7 +102,8 @@ class SeoFields
             'slug' => $get('slug'),
             'content' => $get($bodyField),
             'focus_keyword' => $get('focus_keyword'),
-            'thumbnail' => $get('thumbnail'),
+            // A just-uploaded image is a TemporaryUploadedFile, which cannot be serialized: only its presence matters.
+            'thumbnail' => filled($get('thumbnail')),
             'image_alt' => $get('image_alt'),
         ];
         $key = md5(serialize($data));

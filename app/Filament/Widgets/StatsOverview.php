@@ -2,7 +2,6 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\InhouseRequest;
 use App\Models\Registration;
 use App\Models\Training;
 use App\Models\User;
@@ -44,7 +43,7 @@ class StatsOverview extends StatsOverviewWidget
                 ->chart($trend)
                 ->icon(Heroicon::OutlinedUserGroup),
             $canSeeFinance ? Stat::make('Menunggu verifikasi', Registration::where('status', 'pending')->count())
-                ->description(InhouseRequest::where('status', 'new')->count().' permintaan in-house baru')
+                ->description('Pendaftar belum diverifikasi')
                 ->color('warning')
                 ->icon(Heroicon::OutlinedClock) : null,
             $canSeeFinance ? Stat::make('Pemasukan '.now()->year, 'Rp '.number_format($revenue / 1_000_000, 1, ',', '.').' jt')

@@ -44,7 +44,7 @@
 
     @include('partials.footer')
 
-    @php $mobileBar = ! request()->routeIs('register.*', 'registrations.*'); @endphp
+    @php $mobileBar = ! request()->routeIs('registrations.*'); @endphp
 
     {{-- Mobile bottom action bar --}}
     @if($mobileBar)
@@ -55,7 +55,8 @@
                     <span>Tanya</span>
                 </a>
                 <a href="{{ route('schedule.index') }}" class="btn btn-outline min-w-0 flex-1 !px-3">Jadwal</a>
-                <a href="@hasSection('mobile_cta')@yield('mobile_cta')@else{{ route('register.create') }}@endif" class="btn btn-primary flex-[1.6] !px-3 whitespace-nowrap">Daftar Sekarang</a>
+                @php $mobileCta = trim($__env->yieldContent('mobile_cta')) ?: daftar_link(); @endphp
+                <a href="{{ $mobileCta }}" @if(str_starts_with($mobileCta, 'https://wa.me/'))target="_blank" rel="noopener"@endif class="btn btn-primary flex-[1.6] !px-3 whitespace-nowrap">Daftar Sekarang</a>
             </div>
         </div>
     @endif

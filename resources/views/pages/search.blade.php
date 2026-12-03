@@ -30,7 +30,7 @@
             <h2 class="mb-5 text-lg font-bold">Lokasi Kegiatan</h2>
             <div class="mb-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($venues as $v)
-                    <a href="{{ route('register.create', ['hotel' => $v->id]) }}" class="card p-4 hover:border-brand-200">
+                    <a href="{{ daftar_link(null, null, $v->name.', '.$v->city) }}" target="_blank" rel="noopener" class="card p-4 hover:border-brand-200">
                         <span class="block text-xs font-bold text-brand-700 uppercase">{{ $v->city }}</span>
                         <span class="block font-semibold text-slate-900">{{ $v->name }}</span>
                         <span class="block text-xs text-slate-500">{{ $v->address }}</span>
@@ -45,7 +45,7 @@
             </div>
         @endif
         @if($posts->isNotEmpty())
-            <h2 class="mt-14 text-lg font-bold">Artikel <span class="font-normal text-slate-500">({{ $posts->count() }})</span></h2>
+            <h2 class="mt-14 text-lg font-bold">Materi Bimtek <span class="font-normal text-slate-500">({{ $posts->count() }})</span></h2>
             <div class="mt-5 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($posts as $p)<x-post-card :post="$p"/>@endforeach
             </div>

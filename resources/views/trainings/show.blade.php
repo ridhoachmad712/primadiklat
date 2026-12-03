@@ -28,7 +28,7 @@
 </script>
 @endpush
 
-@section('mobile_cta', $training->can_register ? route('registrations.create', $training) : route('register.create'))
+@section('mobile_cta', $training->can_register ? route('registrations.create', $training) : daftar_link($training->title))
 
 @section('content')
 @php

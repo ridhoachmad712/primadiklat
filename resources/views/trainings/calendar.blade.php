@@ -39,7 +39,7 @@
                     <div class="space-y-1">
                         @foreach($slots->filter(fn ($d) => $day->betweenIncluded($d->start_date, $d->end_date)) as $d)
                             @if($d->is_open)
-                                <a href="{{ route('register.create', ['tanggal' => $d->start_date->toDateString()]) }}" class="block rounded-md bg-brand-600 px-1.5 py-1 text-[11px] leading-tight font-semibold text-white hover:bg-brand-700">{{ $day->isSameDay($d->start_date) ? 'Jadwal Bimtek · Daftar' : '↳ Jadwal Bimtek' }}</a>
+                                <a href="{{ daftar_link(null, $d->label) }}" target="_blank" rel="noopener" class="block rounded-md bg-brand-600 px-1.5 py-1 text-[11px] leading-tight font-semibold text-white hover:bg-brand-700">{{ $day->isSameDay($d->start_date) ? 'Jadwal Bimtek · Daftar' : '↳ Jadwal Bimtek' }}</a>
                             @else
                                 <span class="block rounded-md bg-slate-200 px-1.5 py-1 text-[11px] leading-tight font-medium text-slate-500">Jadwal Bimtek</span>
                             @endif
@@ -64,7 +64,7 @@
             <ul class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($slotsInMonth as $d)
                     <li>
-                        <a href="{{ $d->is_open ? route('register.create', ['tanggal' => $d->start_date->toDateString()]) : route('schedule.index') }}" @class(['card flex items-center gap-4 p-4', 'hover:border-brand-200 hover:bg-brand-50/40' => $d->is_open, 'bg-slate-50' => ! $d->is_open])>
+                        <a href="{{ $d->is_open ? daftar_link(null, $d->label) : route('schedule.index') }}" @if($d->is_open) target="_blank" rel="noopener"@endif @class(['card flex items-center gap-4 p-4', 'hover:border-brand-200 hover:bg-brand-50/40' => $d->is_open, 'bg-slate-50' => ! $d->is_open])>
                             <x-heroicon-o-calendar-days class="size-6 shrink-0 text-brand-600"/>
                             <span class="flex-1">
                                 <span class="block font-semibold text-slate-900">Jadwal Bimtek · {{ $d->label }}</span>

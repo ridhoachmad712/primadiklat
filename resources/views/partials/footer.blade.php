@@ -41,7 +41,8 @@
                 <li><a href="{{ route('schedule.index') }}" class="tap hover:text-white">Jadwal Bimtek</a></li>
                 <li><a href="{{ route('trainings.calendar') }}" class="tap hover:text-white">Kalender Kegiatan</a></li>
                 <li><a href="{{ route('galleries.index') }}" class="tap hover:text-white">Galeri</a></li>
-                <li><a href="{{ route('inhouse.create') }}" class="tap hover:text-white">In-House Training</a></li>
+                <li><a href="{{ route('posts.index') }}" class="tap hover:text-white">Materi Bimtek</a></li>
+                <li><a href="{{ route('about') }}" class="tap hover:text-white">Tentang Kami</a></li>
                 <li><a href="{{ route('certificates.index') }}" class="tap hover:text-white">Cek Sertifikat</a></li>
                 <li><a href="{{ route('faq') }}" class="tap hover:text-white">FAQ</a></li>
                 <li><a href="{{ url('/halaman/syarat-dan-ketentuan') }}" class="tap hover:text-white">Syarat & Ketentuan</a></li>

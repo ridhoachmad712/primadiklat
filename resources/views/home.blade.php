@@ -77,7 +77,7 @@
                 <ul class="divide-y divide-slate-100">
                     @forelse($openDates->take(3) as $d)
                         <li>
-                            <a href="{{ route('register.create', ['tanggal' => $d->start_date->toDateString()]) }}" class="group flex items-center gap-3 px-4 py-3 hover:bg-slate-50 sm:gap-4 sm:px-6 sm:py-3.5">
+                            <a href="{{ daftar_link(null, $d->label) }}" target="_blank" rel="noopener" class="group flex items-center gap-3 px-4 py-3 hover:bg-slate-50 sm:gap-4 sm:px-6 sm:py-3.5">
                                 <span class="flex w-12 shrink-0 flex-col items-center rounded-xl border border-slate-200 py-1">
                                     <span class="text-lg leading-none font-extrabold text-slate-900">{{ $d->start_date->format('d') }}</span>
                                     <span class="text-[10px] font-semibold text-brand-600 uppercase">{{ $d->start_date->translatedFormat('M') }}</span>
@@ -119,14 +119,15 @@
                 return q ? topics.find(t => t.t.toLowerCase() === q) : null;
             },
             go(e) {
-                // Exact topic chosen (or only date/city picked): straight to the registration form; otherwise search the catalog.
+                // Exact topic chosen (or only date/city picked): register over WhatsApp; otherwise search the catalog.
                 if (!this.match && this.q.trim()) return;
                 e.preventDefault();
-                const params = new URLSearchParams();
-                if (this.match) params.set('tema', this.match.s);
-                if (this.tanggal) params.set('tanggal', this.tanggal);
-                if (this.hotel) params.set('hotel', this.hotel);
-                window.location = @js(route('register.create')) + (params.toString() ? '?' + params : '');
+                const label = (id) => document.getElementById(id).selectedOptions[0]?.text;
+                let msg = 'Halo Admin, saya ingin mendaftar bimtek';
+                if (this.match) msg += ' "' + this.match.t + '"';
+                if (this.tanggal) msg += ', jadwal ' + label('hero-tanggal');
+                if (this.hotel) msg += ', di ' + label('hero-kota');
+                window.open(@js(wa_link('')) + encodeURIComponent(msg + '.'), '_blank', 'noopener');
             },
         };
     }

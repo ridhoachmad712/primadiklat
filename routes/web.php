@@ -20,8 +20,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedule.index');
 Route::get('/tema', [TopicController::class, 'index'])->name('topics.index');
 Route::get('/tema/{topic}', [TopicController::class, 'show'])->name('topics.show');
-Route::get('/daftar', [RegistrationController::class, 'openCreate'])->name('register.create');
-Route::post('/daftar', [RegistrationController::class, 'openStore'])->middleware('throttle:10,1')->name('register.store');
+// Registration for the open schedule happens over WhatsApp; the old form URL sends visitors there.
+Route::get('/daftar', fn () => redirect()->away(daftar_link()));
 
 // Concrete classes (formed from registrations or created by admin).
 Route::get('/kegiatan', [TrainingController::class, 'index'])->name('trainings.index');
@@ -36,8 +36,14 @@ Route::post('/pendaftaran/{code}/bukti-bayar', [RegistrationController::class, '
 Route::get('/pendaftaran/{code}/invoice.pdf', [RegistrationController::class, 'invoice'])->name('registrations.invoice');
 Route::get('/pendaftaran/{code}/kuitansi.pdf', [RegistrationController::class, 'receipt'])->name('registrations.receipt');
 
-Route::get('/berita', [PostController::class, 'index'])->name('posts.index');
-Route::get('/berita/{post}', [PostController::class, 'show'])->name('posts.show');
+Route::get('/materi-bimtek', [PostController::class, 'index'])->name('posts.index');
+Route::get('/materi-bimtek/{post}', [PostController::class, 'show'])->name('posts.show');
+// Former address of this section ("Berita"): keep shared links and search results working.
+Route::get('/berita/{path?}', function (\Illuminate\Http\Request $request, ?string $path = null) {
+    $query = $request->getQueryString();
+
+    return redirect('/materi-bimtek'.($path ? '/'.$path : '').($query ? '?'.$query : ''), 301);
+})->where('path', '.*');
 
 Route::get('/galeri', [GalleryController::class, 'index'])->name('galleries.index');
 Route::get('/galeri/{gallery}', [GalleryController::class, 'show'])->name('galleries.show');
@@ -45,15 +51,14 @@ Route::get('/galeri/{gallery}', [GalleryController::class, 'show'])->name('galle
 Route::get('/sertifikat', [CertificateController::class, 'index'])->middleware('throttle:30,1')->name('certificates.index');
 Route::get('/sertifikat/{code}/unduh', [CertificateController::class, 'download'])->middleware('throttle:30,1')->name('certificates.download');
 
-Route::get('/in-house-training', [ContactController::class, 'inhouse'])->name('inhouse.create');
-Route::post('/in-house-training', [ContactController::class, 'storeInhouse'])->middleware('throttle:5,1')->name('inhouse.store');
 Route::get('/kontak', [ContactController::class, 'contact'])->name('contact');
+Route::permanentRedirect('/in-house-training', '/kontak');
 Route::post('/kontak', [ContactController::class, 'storeContact'])->middleware('throttle:5,1')->name('contact.store');
 
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::get('/cari', [PageController::class, 'search'])->name('search');
 Route::get('/halaman/{page}', [PageController::class, 'show'])->name('pages.show');
-Route::redirect('/tentang-kami', '/halaman/tentang-kami')->name('about');
+Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');

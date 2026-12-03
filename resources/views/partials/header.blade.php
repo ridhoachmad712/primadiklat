@@ -3,9 +3,8 @@
         ['Beranda', route('home'), request()->routeIs('home')],
         ['Jadwal', route('schedule.index'), request()->routeIs('schedule.*', 'trainings.calendar')],
         ['Tema Bimtek', route('topics.index'), request()->routeIs('topics.*')],
-        ['Daftar', route('register.create'), request()->routeIs('register.*', 'registrations.*')],
-        ['In-House', route('inhouse.create'), request()->routeIs('inhouse.*')],
-        ['Berita', route('posts.index'), request()->routeIs('posts.*')],
+        ['Materi Bimtek', route('posts.index'), request()->routeIs('posts.*')],
+        ['Tentang Kami', route('about'), request()->routeIs('about')],
         ['Kontak', route('contact'), request()->routeIs('contact')],
     ];
 @endphp
@@ -19,7 +18,6 @@
         <div class="flex items-center gap-4">
             <a href="{{ route('certificates.index') }}" class="hover:text-brand-700">Cek Sertifikat</a>
             <a href="{{ route('faq') }}" class="hover:text-brand-700">FAQ</a>
-            <a href="{{ route('about') }}" class="hover:text-brand-700">Tentang Kami</a>
         </div>
     </div>
 </div>
@@ -50,7 +48,7 @@
             <button type="button" @click="search = !search; $nextTick(() => $refs.q?.focus())" class="btn-ghost btn !p-3" aria-label="Cari">
                 <x-heroicon-o-magnifying-glass class="size-5"/>
             </button>
-            <a href="{{ route('register.create') }}" class="btn btn-primary hidden sm:inline-flex">Daftar Sekarang</a>
+            <a href="{{ daftar_link() }}" target="_blank" rel="noopener" class="btn btn-primary hidden sm:inline-flex">Daftar Sekarang</a>
             <button type="button" @click="open = !open" class="btn-ghost btn !p-2.5 lg:hidden" :aria-expanded="open" aria-label="Menu">
                 <x-heroicon-o-bars-3 class="size-6" x-show="!open"/>
                 <x-heroicon-o-x-mark class="size-6" x-show="open" x-cloak/>
@@ -73,7 +71,6 @@
             <div class="my-2 border-t border-slate-100"></div>
             <a href="{{ route('certificates.index') }}" class="rounded-lg px-3 py-3 text-sm text-slate-600 hover:bg-slate-50">Cek Sertifikat</a>
             <a href="{{ route('faq') }}" class="rounded-lg px-3 py-3 text-sm text-slate-600 hover:bg-slate-50">FAQ</a>
-            <a href="{{ route('about') }}" class="rounded-lg px-3 py-3 text-sm text-slate-600 hover:bg-slate-50">Tentang Kami</a>
         </nav>
     </div>
 </header>

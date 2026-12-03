@@ -9,7 +9,7 @@
     :subtitle="'Kegiatan dua hari setiap pekan. Semua tema dapat diikuti pada tanggal dan kota mana pun di bawah ini.'"
     :crumbs="['Jadwal' => null]">
     <div class="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-        <a href="{{ route('register.create') }}" class="btn btn-primary">Daftar Sekarang</a>
+        <a href="{{ daftar_link() }}" target="_blank" rel="noopener" class="btn btn-primary">Daftar Sekarang</a>
         <a href="{{ route('topics.index') }}" class="btn btn-outline">Lihat {{ $topicCount }} Tema</a>
         <a href="{{ route('trainings.calendar', ['bulan' => ($next?->start_date ?? now())->format('Y-m')]) }}" class="btn btn-ghost"><x-heroicon-o-calendar class="size-4"/> Kalender</a>
     </div>
@@ -50,7 +50,7 @@
                     @forelse($items as $d)
                         <li>
                             @if($d->is_open)
-                                <a href="{{ route('register.create', ['tanggal' => $d->start_date->toDateString()]) }}" class="group flex items-center justify-between gap-3 px-3 py-2 hover:bg-brand-50/60 sm:px-5 sm:py-3">
+                                <a href="{{ daftar_link(null, $d->label) }}" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 px-3 py-2 hover:bg-brand-50/60 sm:px-5 sm:py-3">
                                     <span>
                                         <span class="block text-sm font-semibold text-brand-700 underline decoration-brand-200 underline-offset-2 sm:hidden">{{ $d->start_date->format('d') }} – {{ $d->end_date->format('d') }}</span>
                                         <span class="hidden font-semibold text-slate-900 sm:block">{{ $d->label }}</span>
@@ -90,7 +90,7 @@
                     <ul class="mt-2 space-y-3 sm:mt-3">
                         @foreach($hotels as $h)
                             <li>
-                                <a href="{{ route('register.create', ['hotel' => $h->id]) }}" class="font-semibold text-slate-900 hover:text-brand-700">{{ $h->name }}</a>
+                                <a href="{{ daftar_link(null, null, $h->name.', '.$city) }}" target="_blank" rel="noopener" class="font-semibold text-slate-900 hover:text-brand-700">{{ $h->name }}</a>
                                 @if($h->address)<p class="text-xs text-slate-500">{{ $h->address }}</p>@endif
                                 @if($h->maps_url)<a href="{{ $h->maps_url }}" target="_blank" rel="noopener" class="text-xs font-medium text-brand-700 hover:underline">Lihat peta</a>@endif
                             </li>
@@ -109,7 +109,7 @@
             <p class="mt-2">Daftarkan satu atau beberapa peserta sekaligus. Informasi biaya kontribusi akan disampaikan admin melalui WhatsApp.</p>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
-            <a href="{{ route('register.create') }}" class="btn btn-primary">Daftar Sekarang</a>
+            <a href="{{ daftar_link() }}" target="_blank" rel="noopener" class="btn btn-primary">Daftar Sekarang</a>
             <a href="{{ wa_link('Halo Admin, saya ingin bertanya tentang jadwal bimtek '.$year.'.') }}" target="_blank" rel="noopener" class="btn btn-wa">Tanya via WA</a>
         </div>
     </div>

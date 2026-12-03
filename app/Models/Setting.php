@@ -122,8 +122,8 @@ class Setting extends Model
         'testimonials' => ['label' => 'Testimoni', 'eyebrow' => 'Testimoni', 'title' => 'Apa Kata Alumni Peserta',
             'intro' => '', 'limit' => 3, 'max' => 6],
         'contacts' => ['label' => 'Narahubung', 'eyebrow' => 'Narahubung', 'title' => 'Ada Pertanyaan? Hubungi Kami Langsung',
-            'intro' => 'Konsultasi tema, jadwal, biaya kontribusi, maupun in-house training.', 'limit' => null, 'max' => null],
-        'posts' => ['label' => 'Berita Terbaru', 'eyebrow' => 'Publikasi', 'title' => 'Berita & Artikel Terbaru',
+            'intro' => 'Konsultasi tema, jadwal, biaya kontribusi, maupun pendaftaran.', 'limit' => null, 'max' => null],
+        'posts' => ['label' => 'Materi Bimtek', 'eyebrow' => 'Publikasi', 'title' => 'Materi Bimtek Terbaru',
             'intro' => '', 'limit' => 3, 'max' => 6],
     ];
 

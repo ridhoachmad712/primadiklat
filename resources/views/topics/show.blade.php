@@ -3,7 +3,7 @@
 @section('title', $topic->title)
 @section('description', $topic->excerpt ?: 'Bimtek '.$topic->title.' – pilih tanggal dan kota pelaksanaan sesuai kebutuhan.')
 
-@section('mobile_cta', route('register.create', ['tema' => $topic->slug]))
+@section('mobile_cta', daftar_link($topic->title))
 
 @section('content')
 <x-page-header :title="$topic->title" :eyebrow="$topic->type_label.($topic->category ? ' · '.$topic->category->name : '')" :subtitle="$topic->excerpt"
@@ -38,7 +38,7 @@
             <p class="mt-1 text-sm text-slate-500">Tema ini dapat diikuti pada seluruh jadwal berikut, di kota mana pun.</p>
             <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($dates as $d)
-                    <a href="{{ route('register.create', ['tema' => $topic->slug, 'tanggal' => $d->start_date->toDateString()]) }}" class="rounded-xl border border-slate-200 px-4 py-3 text-sm transition hover:border-brand-300 hover:bg-brand-50/60">
+                    <a href="{{ daftar_link($topic->title, $d->label) }}" target="_blank" rel="noopener" class="rounded-xl border border-slate-200 px-4 py-3 text-sm transition hover:border-brand-300 hover:bg-brand-50/60">
                         <span class="block font-semibold text-slate-900">{{ $d->label }}</span>
                         <span class="text-xs text-slate-500">{{ $d->days_label }}</span>
                     </a>
@@ -49,8 +49,13 @@
     </div>
 
     <aside>
-        <form action="{{ route('register.create') }}" method="GET" class="card sticky top-24 space-y-4 p-5">
-            <input type="hidden" name="tema" value="{{ $topic->slug }}">
+        <form x-data @submit.prevent="
+                const label = (id) => { const o = document.getElementById(id).selectedOptions[0]; return o?.value ? o.text + (o.parentElement.label ? ', ' + o.parentElement.label : '') : null };
+                let msg = {{ \Illuminate\Support\Js::from('Halo Admin, saya ingin mendaftar bimtek "'.$topic->title.'"') }};
+                if (label('tanggal')) msg += ', jadwal ' + label('tanggal');
+                if (label('hotel')) msg += ', di ' + label('hotel');
+                window.open({{ \Illuminate\Support\Js::from(wa_link('')) }} + encodeURIComponent(msg + '.'), '_blank', 'noopener');
+            " class="card sticky top-24 space-y-4 p-5">
             <p class="font-bold text-slate-900">Ikuti tema ini</p>
             <div>
                 <label for="tanggal" class="label">Tanggal</label>
@@ -68,7 +73,7 @@
                     @endforeach
                 </select>
             </div>
-            <button class="btn btn-primary w-full">Lanjut Daftar</button>
+            <button class="btn btn-primary w-full">Daftar via WhatsApp</button>
             <p class="text-xs text-slate-500">{{ setting('price_notice') }}</p>
             <a href="{{ wa_link('Halo Admin, saya ingin bertanya tentang bimtek "'.$topic->title.'".') }}" target="_blank" rel="noopener" class="btn btn-wa w-full">Tanya via WhatsApp</a>
         </form>

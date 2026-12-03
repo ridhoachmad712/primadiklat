@@ -38,7 +38,7 @@ class ContentSeeder extends Seeder
             ['Apakah tersedia surat undangan resmi untuk SPPD?', 'Ya. Surat undangan PDF dapat diunduh dari halaman status pendaftaran setelah kelas Anda ditetapkan.'],
             ['Kapan pendaftaran ditutup?', 'Pendaftaran setiap jadwal ditutup beberapa hari sebelum kegiatan. Batas waktunya tercantum di formulir pendaftaran.'],
             ['Apakah peserta mendapatkan sertifikat?', 'Ya. Peserta yang mengikuti kegiatan hingga selesai memperoleh sertifikat ber-QR yang dapat dicek dan diunduh melalui menu Cek Sertifikat.'],
-            ['Apakah bisa mengadakan pelatihan di instansi kami (in-house)?', 'Bisa. Silakan isi formulir In-House Training, tim kami akan menghubungi Anda untuk menyesuaikan materi, jadwal, dan biaya.'],
+            ['Apakah bisa mengadakan pelatihan di instansi kami (in-house)?', 'Bisa. Silakan hubungi kami melalui WhatsApp, tim kami akan menyesuaikan materi, jadwal, dan biaya.'],
         ];
         foreach ($faqs as $i => [$question, $answer]) {
             Faq::updateOrCreate(['question' => $question], ['answer' => $answer, 'sort' => $i]);

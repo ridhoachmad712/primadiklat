@@ -12,7 +12,7 @@
         <h3 class="mt-1.5 font-bold leading-snug text-slate-900"><a href="{{ route('topics.show', $topic) }}" class="hover:text-brand-700">{{ $topic->title }}</a></h3>
         @if($topic->excerpt)<p class="mt-2 line-clamp-2 text-sm text-slate-600">{{ $topic->excerpt }}</p>@endif
         <div class="mt-auto flex items-center gap-2 pt-4 sm:pt-5">
-            <a href="{{ route('register.create', ['tema' => $topic->slug]) }}" class="btn btn-primary flex-1 !py-2">Daftar</a>
+            <a href="{{ daftar_link($topic->title) }}" target="_blank" rel="noopener" class="btn btn-primary flex-1 !py-2">Daftar</a>
             <a href="{{ route('topics.show', $topic) }}" class="btn btn-outline !py-2">Detail</a>
         </div>
     </div>

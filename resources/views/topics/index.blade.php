@@ -28,7 +28,7 @@
     @if($topics->isEmpty())
         <div class="card mt-8 p-6 sm:p-10 text-center">
             <p class="text-slate-600">Tema tidak ditemukan.</p>
-            <a href="{{ route('register.create') }}" class="btn btn-primary mt-4">Usulkan tema saat mendaftar</a>
+            <a href="{{ wa_link('Halo Admin, saya ingin mengusulkan tema bimtek: ') }}" target="_blank" rel="noopener" class="btn btn-primary mt-4">Usulkan tema via WhatsApp</a>
         </div>
     @else
         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

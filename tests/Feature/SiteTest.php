@@ -41,11 +41,11 @@ class SiteTest extends TestCase
 
         foreach ([
             '/', '/jadwal', '/jadwal?status=selesai', '/jadwal?kategori=kearsipan&bulan='.now()->format('Y-m'),
-            '/kalender', '/kalender?bulan=2027-01', '/berita', '/berita?kategori=artikel', '/galeri',
-            '/galeri/dokumentasi-uji', '/sertifikat', '/sertifikat?kode=TIDAK-ADA', '/in-house-training',
-            '/kontak', '/faq', '/cari?q=bimtek', '/cari?q=makassar', '/halaman/tentang-kami', '/sitemap.xml',
+            '/kalender', '/kalender?bulan=2027-01', '/materi-bimtek', '/materi-bimtek?kategori=artikel', '/galeri',
+            '/galeri/dokumentasi-uji', '/sertifikat', '/sertifikat?kode=TIDAK-ADA',
+            '/kontak', '/faq', '/cari?q=bimtek', '/cari?q=makassar', '/tentang-kami', '/sitemap.xml',
             '/kegiatan', '/tema', '/tema?kategori=kearsipan&q=arsip', '/tema/'.Topic::first()->slug,
-            '/daftar', '/daftar?tema='.Topic::first()->slug.'&tanggal=2027-01-07&kota=Makassar', '/jadwal?tahun=2027',
+            '/jadwal?tahun=2027',
             route('trainings.show', $training, false), route('registrations.create', $training, false),
             route('posts.show', $post, false),
         ] as $url) {
@@ -195,7 +195,43 @@ class SiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Lihat jadwal 2027 (55 tanggal, 13 kota)')->assertDontSee('Mulai Rp');
     }
 
-    public function test_open_schedule_registration_without_price(): void
+    public function test_removed_pages_redirect_and_registration_goes_to_whatsapp(): void
+    {
+        $topic = Topic::first();
+
+        $this->get('/daftar')->assertRedirectContains('https://wa.me/');
+        $this->get('/in-house-training')->assertStatus(301)->assertRedirect('/kontak');
+        $this->get('/berita?kategori=artikel')->assertStatus(301)->assertRedirect('/materi-bimtek?kategori=artikel');
+        $this->get('/berita/'.Post::first()->slug)->assertStatus(301)->assertRedirect(route('posts.show', Post::first(), false));
+        $this->get('/halaman/tentang-kami')->assertStatus(301)->assertRedirect(route('about'));
+
+        // Daftar buttons open a WhatsApp chat with the chosen topic pre-filled; no link to the old form is left.
+        $this->get('/tema/'.$topic->slug)->assertOk()
+            ->assertSee(e(daftar_link($topic->title)), false)
+            ->assertDontSee(url('/daftar').'"', false);
+        $this->get('/')->assertOk()->assertSee('Materi Bimtek')->assertSee('Tentang Kami')->assertDontSee('/in-house-training', false);
+        $this->get('/tentang-kami')->assertOk()->assertSee('Tentang '.setting('site_name'));
+    }
+
+    public function test_post_thumbnail_upload_keeps_the_form_working(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::where('role', User::ROLE_SUPER_ADMIN)->first());
+
+        // The SEO score re-renders on every change; a fresh upload used to crash it and leave the upload "loading".
+        Livewire::test(Resources\Posts\Pages\CreatePost::class)
+            ->set('data.title', 'Materi Uji Gambar')
+            ->set('data.thumbnail', [UploadedFile::fake()->image('foto.jpg', 1200, 600)])
+            ->assertOk()
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $post = Post::where('title', 'Materi Uji Gambar')->firstOrFail();
+        $this->assertNotNull($post->thumbnail);
+        Storage::disk('public')->assertExists($post->thumbnail);
+    }
+
+    public function test_class_registration_without_price(): void
     {
         Mail::fake();
         $topic = Topic::first();
@@ -213,7 +249,9 @@ class SiteTest extends TestCase
             ],
             'agree' => '1',
         ];
-        $this->post('/daftar', $payload)->assertSessionHasNoErrors();
+        // The class an admin forms after the WhatsApp chat (topic + date + hotel).
+        $class = Training::forSelection($topic, $date, $venue);
+        $this->post(route('registrations.store', $class), $payload)->assertSessionHasNoErrors();
 
         $invoice = Invoice::where('institution', 'Dinas Terbuka')->firstOrFail();
         $training = $invoice->training;
@@ -228,7 +266,7 @@ class SiteTest extends TestCase
         $this->get(route('registrations.show', $code))->assertOk()->assertSee('Menunggu informasi biaya')->assertDontSee('Kirim Bukti Pembayaran');
 
         // A second institution choosing the same combination joins the same class.
-        $this->post('/daftar', array_merge($payload, ['institution' => 'Dinas Kedua', 'participants' => [['name' => 'B', 'email' => 'b@example.com', 'phone' => '081234567891']]]));
+        $this->post(route('registrations.store', $class), array_merge($payload, ['institution' => 'Dinas Kedua', 'participants' => [['name' => 'B', 'email' => 'b@example.com', 'phone' => '081234567891']]]));
         $this->assertSame($training->id, Invoice::where('institution', 'Dinas Kedua')->value('training_id'));
 
         // Admin sets the price after the WhatsApp follow-up → invoice + upload become available.
@@ -243,32 +281,6 @@ class SiteTest extends TestCase
         $this->get(route('registrations.show', $code))->assertSee('Rp 9.000.000')->assertSee('Kirim Bukti Pembayaran');
     }
 
-    public function test_open_schedule_custom_topic_and_closed_dates(): void
-    {
-        Mail::fake();
-        $venue = Venue::first();
-        $base = [
-            'venue_id' => $venue->id,
-            'institution' => 'Pemdes Usul',
-            'participants' => [['name' => 'Pengusul', 'email' => 'usul@example.com', 'phone' => '081234567890']],
-            'agree' => '1',
-        ];
-
-        $this->post('/daftar', $base + ['topic' => 'other', 'schedule_date_id' => ScheduleDate::open()->first()->id])
-            ->assertSessionHasErrors('custom_topic');
-
-        $this->post('/daftar', $base + ['topic' => 'other', 'custom_topic' => 'Pengelolaan BUMDes Modern', 'schedule_date_id' => ScheduleDate::open()->first()->id])
-            ->assertSessionHasNoErrors();
-        $training = Training::where('title', 'Pengelolaan BUMDes Modern')->firstOrFail();
-        $this->assertNull($training->topic_id);
-        $this->assertSame('draft', $training->status);
-
-        // A slot inside the closing window is rejected.
-        $soon = ScheduleDate::create(['start_date' => today()->addDay(), 'end_date' => today()->addDays(2)]);
-        $this->post('/daftar', $base + ['topic' => (string) Topic::first()->id, 'schedule_date_id' => $soon->id])
-            ->assertSessionHasErrors('schedule_date_id');
-    }
-
     public function test_terbilang_helper(): void
     {
         $this->assertSame('satu juta lima ratus ribu', terbilang(1500000));
@@ -276,14 +288,10 @@ class SiteTest extends TestCase
         $this->assertSame('seribu seratus sebelas', terbilang(1111));
     }
 
-    public function test_inhouse_and_contact_forms_store(): void
+    public function test_contact_form_stores(): void
     {
-        $this->post('/in-house-training', [
-            'institution' => 'Pemkab Uji', 'contact_name' => 'Budi', 'email' => 'b@example.com', 'phone' => '081234567890', 'topic' => 'Keuangan',
-        ])->assertSessionHas('success');
         $this->post('/kontak', ['name' => 'A', 'email' => 'a@example.com', 'subject' => 'Tanya', 'message' => 'Halo'])->assertSessionHas('success');
 
-        $this->assertDatabaseCount('inhouse_requests', 1);
         $this->assertDatabaseCount('contact_messages', 1);
     }
 
@@ -313,7 +321,6 @@ class SiteTest extends TestCase
             Resources\Partners\PartnerResource::getUrl('index'),
             Resources\Faqs\FaqResource::getUrl('index'),
             Resources\Pages\PageResource::getUrl('index'),
-            Resources\InhouseRequests\InhouseRequestResource::getUrl('index'),
             Resources\ContactMessages\ContactMessageResource::getUrl('index'),
             Resources\Users\UserResource::getUrl('index'),
             Settings::getUrl(),
@@ -470,13 +477,13 @@ class SiteTest extends TestCase
         $this->assertSame(route('posts.show', $post), $schema['mainEntityOfPage']['@id']);
 
         // Old URL now answers 301 to the new one, query string kept.
-        $this->get('/berita/'.$oldSlug.'?utm_source=wa')->assertStatus(301)->assertRedirect('/berita/aturan-baru-keuangan-daerah-2027?utm_source=wa');
+        $this->get('/materi-bimtek/'.$oldSlug.'?utm_source=wa')->assertStatus(301)->assertRedirect('/materi-bimtek/aturan-baru-keuangan-daerah-2027?utm_source=wa');
         $this->assertSame(1, \App\Models\Redirect::first()->hits);
-        $this->get('/berita/tidak-pernah-ada')->assertNotFound();
+        $this->get('/materi-bimtek/tidak-pernah-ada')->assertNotFound();
 
         // Renaming again keeps a single hop from the oldest URL.
         $post->update(['slug' => 'aturan-keuangan-daerah-2027']);
-        $this->get('/berita/'.$oldSlug)->assertRedirect('/berita/aturan-keuangan-daerah-2027');
+        $this->get('/materi-bimtek/'.$oldSlug)->assertRedirect('/materi-bimtek/aturan-keuangan-daerah-2027');
 
         // noindex: robots meta and removed from sitemap.
         $post->update(['noindex' => true]);

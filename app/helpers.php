@@ -33,6 +33,20 @@ if (! function_exists('wa_link')) {
     }
 }
 
+if (! function_exists('daftar_link')) {
+    /** Registration happens over WhatsApp: a chat link with the chosen topic, date and place pre-filled. */
+    function daftar_link(?string $topic = null, ?string $date = null, ?string $place = null): string
+    {
+        $message = 'Halo Admin, saya ingin mendaftar bimtek'
+            .($topic ? ' "'.$topic.'"' : '')
+            .($date ? ', jadwal '.$date : '')
+            .($place ? ', di '.$place : '')
+            .'.';
+
+        return wa_link($message);
+    }
+}
+
 if (! function_exists('roman_month')) {
     function roman_month(int $month): string
     {

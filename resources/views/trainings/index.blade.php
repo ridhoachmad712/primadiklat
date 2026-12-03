@@ -59,10 +59,10 @@
         <div class="card mt-8 flex flex-col items-center p-14 text-center">
             <span class="grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-400"><x-heroicon-o-calendar class="size-7"/></span>
             <h2 class="mt-4 text-lg font-semibold">Belum ada kegiatan yang cocok</h2>
-            <p class="mt-1 max-w-md text-sm text-slate-500">Coba ubah filter, atau hubungi kami. Kami juga melayani penyelenggaraan in-house training sesuai kebutuhan.</p>
+            <p class="mt-1 max-w-md text-sm text-slate-500">Coba ubah filter, atau hubungi kami. Kami juga bisa menyelenggarakan pelatihan di instansi Anda.</p>
             <div class="mt-6 flex gap-2">
                 <a href="{{ route('trainings.index') }}" class="btn btn-outline">Reset filter</a>
-                <a href="{{ route('inhouse.create') }}" class="btn btn-primary">Ajukan In-House</a>
+                <a href="{{ wa_link('Halo Admin, saya ingin bertanya tentang kegiatan bimtek.') }}" target="_blank" rel="noopener" class="btn btn-primary">Tanya via WhatsApp</a>
             </div>
         </div>
     @else
