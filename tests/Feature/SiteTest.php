@@ -44,7 +44,7 @@ class SiteTest extends TestCase
             '/kalender', '/kalender?bulan=2027-01', '/materi-bimtek', '/materi-bimtek?kategori=artikel', '/galeri',
             '/galeri/dokumentasi-uji', '/sertifikat', '/sertifikat?kode=TIDAK-ADA',
             '/kontak', '/faq', '/cari?q=bimtek', '/cari?q=makassar', '/tentang-kami', '/sitemap.xml',
-            '/kegiatan', '/tema', '/tema?kategori=kearsipan&q=arsip', '/tema/'.Topic::first()->slug,
+            '/kegiatan', '/portofolio', '/portofolio?page=2', '/?kategori=kearsipan', '/tema/'.Topic::first()->slug,
             '/jadwal?tahun=2027',
             route('trainings.show', $training, false), route('registrations.create', $training, false),
             route('posts.show', $post, false),
@@ -204,6 +204,7 @@ class SiteTest extends TestCase
         $this->get('/berita?kategori=artikel')->assertStatus(301)->assertRedirect('/materi-bimtek?kategori=artikel');
         $this->get('/berita/'.Post::first()->slug)->assertStatus(301)->assertRedirect(route('posts.show', Post::first(), false));
         $this->get('/halaman/tentang-kami')->assertStatus(301)->assertRedirect(route('about'));
+        $this->get('/tema')->assertStatus(301)->assertRedirect('/portofolio');
 
         // Daftar buttons open a WhatsApp chat with the chosen topic pre-filled; no link to the old form is left.
         $this->get('/tema/'.$topic->slug)->assertOk()
@@ -211,6 +212,16 @@ class SiteTest extends TestCase
             ->assertDontSee(url('/daftar').'"', false);
         $this->get('/')->assertOk()->assertSee('Materi Bimtek')->assertSee('Tentang Kami')->assertDontSee('/in-house-training', false);
         $this->get('/tentang-kami')->assertOk()->assertSee('Tentang '.setting('site_name'));
+
+        // Portfolio: classes already held (not upcoming ones) and client logos; Portofolio replaces Tema in the menu.
+        $done = Training::published()->whereDate('end_date', '<', today())->orderByDesc('start_date')->first();
+        $upcoming = Training::published()->whereDate('start_date', '>', today())->whereNull('schedule_date_id')->first();
+        $page = $this->get('/portofolio')->assertOk()->assertSee('Kegiatan terlaksana')->assertSee($done->title)
+            ->assertSee(\App\Models\Partner::active()->first()->name);
+        if ($upcoming) {
+            $page->assertDontSee($upcoming->title);
+        }
+        $this->get('/')->assertSee(route('portfolio'), false)->assertDontSee('>Tema Bimtek</a>', false);
     }
 
     public function test_post_thumbnail_upload_keeps_the_form_working(): void
@@ -437,7 +448,10 @@ class SiteTest extends TestCase
             ->getContent();
 
         $this->assertLessThan(strpos($html, 'id="topics"'), strpos($html, 'id="posts"'), 'News should render before topics.');
-        $this->assertSame(2, substr_count(substr($html, strpos($html, 'id="topics"'), strpos($html, 'id="trust"') - strpos($html, 'id="topics"')), '<article'));
+        // The limit is how many topics show before "Semua tema"; the rest are rendered hidden (x-cloak) for in-place filtering.
+        $topicsHtml = substr($html, strpos($html, 'id="topics"'), strpos($html, 'id="trust"') - strpos($html, 'id="topics"'));
+        $this->assertSame(2, preg_match_all('/<article(?![^>]*x-cloak)/', $topicsHtml));
+        $this->assertSame(Topic::active()->count(), substr_count($topicsHtml, '<article'));
 
         // Settings page re-opens with the saved order.
         Livewire::test(Settings::class)->assertOk();

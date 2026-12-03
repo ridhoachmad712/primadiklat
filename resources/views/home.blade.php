@@ -13,7 +13,7 @@
             <h1 class="text-[2.1rem] leading-[1.1] font-extrabold sm:text-5xl lg:text-[3.4rem]">{{ setting('hero_title') }}</h1>
             <p class="mt-4 max-w-xl text-base text-slate-600 sm:mt-5 sm:text-lg">{{ setting('hero_subtitle') }}</p>
 
-            <form action="{{ route('topics.index') }}" method="GET" x-data="heroSearch(@js($topicIndex))" @submit="go($event)"
+            <form action="{{ route('search') }}" method="GET" x-data="heroSearch(@js($topicIndex))" @submit="go($event)"
                   class="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-200/50 sm:mt-8">
                 <div class="flex gap-2">
                     <label class="sr-only" for="hero-q">Cari tema bimtek</label>

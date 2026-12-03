@@ -1,5 +1,5 @@
 @props(['topic'])
-<article class="group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-200/60">
+<article {{ $attributes->merge(['class' => 'group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-200/60']) }}>
     <a href="{{ route('topics.show', $topic) }}" class="block aspect-[16/8] overflow-hidden sm:aspect-[16/9] bg-slate-100">
         @if($topic->thumbnail_url)
             <img src="{{ $topic->thumbnail_url }}" alt="" class="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">

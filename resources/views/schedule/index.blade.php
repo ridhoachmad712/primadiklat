@@ -10,7 +10,7 @@
     :crumbs="['Jadwal' => null]">
     <div class="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
         <a href="{{ daftar_link() }}" target="_blank" rel="noopener" class="btn btn-primary">Daftar Sekarang</a>
-        <a href="{{ route('topics.index') }}" class="btn btn-outline">Lihat {{ $topicCount }} Tema</a>
+        <a href="{{ route('home') }}#topics" class="btn btn-outline">Lihat {{ $topicCount }} Tema</a>
         <a href="{{ route('trainings.calendar', ['bulan' => ($next?->start_date ?? now())->format('Y-m')]) }}" class="btn btn-ghost"><x-heroicon-o-calendar class="size-4"/> Kalender</a>
     </div>
     <dl class="mt-6 grid max-w-2xl grid-cols-3 gap-2 text-center sm:mt-8 sm:gap-3">

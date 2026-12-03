@@ -14,7 +14,7 @@ class SitemapController extends Controller
         $urls = collect([
             ['loc' => route('home'), 'priority' => '1.0'],
             ['loc' => route('schedule.index'), 'priority' => '0.9'],
-            ['loc' => route('topics.index'), 'priority' => '0.9'],
+            ['loc' => route('portfolio'), 'priority' => '0.7'],
             ['loc' => route('trainings.index'), 'priority' => '0.6'],
             ['loc' => route('trainings.calendar'), 'priority' => '0.7'],
             ['loc' => route('posts.index'), 'priority' => '0.7'],

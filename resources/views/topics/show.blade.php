@@ -7,7 +7,7 @@
 
 @section('content')
 <x-page-header :title="$topic->title" :eyebrow="$topic->type_label.($topic->category ? ' · '.$topic->category->name : '')" :subtitle="$topic->excerpt"
-    :crumbs="['Tema' => route('topics.index'), \Illuminate\Support\Str::limit($topic->title, 40) => null]"/>
+    :crumbs="['Tema' => route('home').'#topics', \Illuminate\Support\Str::limit($topic->title, 40) => null]"/>
 
 <div class="container-x grid gap-8 py-6 sm:py-10 lg:grid-cols-3 lg:gap-10">
     <div class="space-y-8 lg:col-span-2">

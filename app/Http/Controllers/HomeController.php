@@ -29,6 +29,9 @@ class HomeController extends Controller
             'topics' => $topics,
             // Featured first, then admin sort order.
             'featuredTopics' => $topics->values()->sortBy(fn ($t, $i) => [$t->is_featured ? 0 : 1, $i])->take($limit('topics', 6))->values(),
+            // The whole catalog, featured first: the home section shows the first few and filters the rest in place.
+            'catalog' => $topics->values()->sortBy(fn ($t, $i) => [$t->is_featured ? 0 : 1, $i])->values(),
+            'topicLimit' => $limit('topics', 6),
             'cities' => $cities,
             'categories' => Category::active()->withCount(['topics' => fn ($q) => $q->where('is_active', true)])->get()->where('topics_count', '>', 0),
             'posts' => $config->has('posts') ? Post::published()->take($limit('posts', 3))->get() : collect(),

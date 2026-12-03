@@ -5,6 +5,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ScheduleController;
@@ -18,7 +19,9 @@ Route::get('/', HomeController::class)->name('home');
 
 // Yearly open schedule: any topic, any date slot, any city/hotel.
 Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedule.index');
-Route::get('/tema', [TopicController::class, 'index'])->name('topics.index');
+// The topic catalog lives on the home page; the old /tema list became the portfolio.
+Route::permanentRedirect('/tema', '/portofolio');
+Route::get('/portofolio', [PortfolioController::class, 'index'])->name('portfolio');
 Route::get('/tema/{topic}', [TopicController::class, 'show'])->name('topics.show');
 // Registration for the open schedule happens over WhatsApp; the old form URL sends visitors there.
 Route::get('/daftar', fn () => redirect()->away(daftar_link()));

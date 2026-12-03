@@ -30,7 +30,7 @@
             <h3 class="text-sm font-semibold text-white">Program</h3>
             <ul class="mt-4 space-y-2.5 text-sm pointer-coarse:space-y-0">
                 @foreach($footerCategories as $c)
-                    <li><a href="{{ route('topics.index', ['kategori' => $c->slug]) }}" class="tap hover:text-white">{{ $c->name }}</a></li>
+                    <li><a href="{{ route('home', ['kategori' => $c->slug]) }}#topics" class="tap hover:text-white">{{ $c->name }}</a></li>
                 @endforeach
             </ul>
         </div>

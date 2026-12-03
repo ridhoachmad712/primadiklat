@@ -2,7 +2,7 @@
     $nav = [
         ['Beranda', route('home'), request()->routeIs('home')],
         ['Jadwal', route('schedule.index'), request()->routeIs('schedule.*', 'trainings.calendar')],
-        ['Tema Bimtek', route('topics.index'), request()->routeIs('topics.*')],
+        ['Portofolio', route('portfolio'), request()->routeIs('portfolio')],
         ['Materi Bimtek', route('posts.index'), request()->routeIs('posts.*')],
         ['Tentang Kami', route('about'), request()->routeIs('about')],
         ['Kontak', route('contact'), request()->routeIs('contact')],
