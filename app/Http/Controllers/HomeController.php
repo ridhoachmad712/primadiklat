@@ -32,6 +32,7 @@ class HomeController extends Controller
             // The whole catalog, featured first: the home section shows the first few and filters the rest in place.
             'catalog' => $topics->values()->sortBy(fn ($t, $i) => [$t->is_featured ? 0 : 1, $i])->values(),
             'topicLimit' => $limit('topics', 6),
+            'allCategories' => Category::active()->pluck('name', 'slug'),
             'cities' => $cities,
             'categories' => Category::active()->withCount(['topics' => fn ($q) => $q->where('is_active', true)])->get()->where('topics_count', '>', 0),
             'posts' => $config->has('posts') ? Post::published()->take($limit('posts', 3))->get() : collect(),

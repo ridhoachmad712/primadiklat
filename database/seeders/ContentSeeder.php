@@ -16,22 +16,10 @@ class ContentSeeder extends Seeder
 {
     public function run(): void
     {
-        $categories = [
-            'Pengelolaan Keuangan Daerah' => 'Penatausahaan, pelaporan, dan pertanggungjawaban keuangan daerah.',
-            'Pengadaan Barang & Jasa' => 'Pengadaan pemerintah, e-katalog, dan sertifikasi PBJ.',
-            'Kearsipan' => 'Pengelolaan arsip dinamis, statis, dan digitalisasi dokumen.',
-            'Pemerintahan Desa' => 'Pengelolaan dana desa, BUMDes, dan administrasi desa.',
-            'Kepegawaian & SDM' => 'Manajemen ASN, SKP, dan pengembangan kompetensi.',
-            'Perencanaan & Penganggaran' => 'SIPD, RKPD, Renstra, dan penyusunan anggaran.',
-            'Kesehatan' => 'Manajemen puskesmas, BLUD, dan akreditasi fasyankes.',
-            'Perguruan Tinggi' => 'Akreditasi, tata kelola, dan penjaminan mutu PT.',
-        ];
-        foreach ($categories as $name => $description) {
-            Category::firstOrCreate(['name' => $name], ['description' => $description]);
-        }
+        Category::syncDefaults();
 
         $faqs = [
-            ['Bagaimana cara mendaftar bimtek?', 'Buka menu Daftar, pilih tema, tanggal, dan kota pelaksanaan, lalu isi data peserta. Satu formulir bisa untuk beberapa peserta dari instansi yang sama. Kode pendaftaran langsung terbit dan konfirmasi dikirim ke email.'],
+            ['Bagaimana cara mendaftar bimtek?', 'Klik tombol Daftar pada tema, tanggal, atau kota pilihan Anda. Percakapan WhatsApp dengan admin terbuka dengan pilihan tersebut sudah terisi; admin akan memandu pendataan peserta.'],
             ['Apakah tema, tanggal, dan kota bisa dipilih bebas?', 'Bisa. Setiap tema dapat diikuti pada seluruh tanggal dan kota yang tercantum di halaman Jadwal. Bila tema yang dibutuhkan belum ada, pilih "Tema lain" dan tuliskan usulan Anda.'],
             ['Berapa biaya kontribusinya?', 'Informasi biaya kontribusi disampaikan admin melalui WhatsApp setelah pendaftaran diterima. Setelah itu tagihan resmi dikirim ke email.'],
             ['Bagaimana cara membayar?', 'Lakukan transfer sesuai tagihan, lalu unggah bukti transfer di halaman status pendaftaran. Kuitansi resmi dapat diunduh setelah pembayaran diverifikasi.'],

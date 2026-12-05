@@ -40,11 +40,11 @@ class SiteTest extends TestCase
         $post = Post::first();
 
         foreach ([
-            '/', '/jadwal', '/jadwal?status=selesai', '/jadwal?kategori=kearsipan&bulan='.now()->format('Y-m'),
+            '/', '/jadwal', '/jadwal?status=selesai', '/jadwal?kategori=bimtek-kearsipan&bulan='.now()->format('Y-m'),
             '/kalender', '/kalender?bulan=2027-01', '/materi-bimtek', '/materi-bimtek?kategori=artikel', '/galeri',
             '/galeri/dokumentasi-uji', '/sertifikat', '/sertifikat?kode=TIDAK-ADA',
             '/kontak', '/faq', '/cari?q=bimtek', '/cari?q=makassar', '/tentang-kami', '/sitemap.xml',
-            '/kegiatan', '/portofolio', '/portofolio?page=2', '/?kategori=kearsipan', '/tema/'.Topic::first()->slug,
+            '/kegiatan', '/portofolio', '/portofolio?page=2', '/?kategori=bimtek-kearsipan', '/tema/'.Topic::first()->slug,
             '/jadwal?tahun=2027',
             route('trainings.show', $training, false), route('registrations.create', $training, false),
             route('posts.show', $post, false),
@@ -222,6 +222,27 @@ class SiteTest extends TestCase
             $page->assertDontSee($upcoming->title);
         }
         $this->get('/')->assertSee(route('portfolio'), false)->assertDontSee('>Tema Bimtek</a>', false);
+    }
+
+    public function test_bimtek_training_categories_menu_and_merge(): void
+    {
+        $categories = \App\Models\Category::active()->pluck('name')->all();
+        $this->assertSame(\App\Models\Category::DEFAULTS, $categories);
+
+        // Every category is in the menu and opens the home catalog filtered to it; an empty one offers WhatsApp.
+        $home = $this->get('/?kategori=bimtek-satpol-pp')->assertOk()->assertSee('Bimtek &amp; Training', false)
+            ->assertSee('Tanya via WhatsApp');
+        foreach (\App\Models\Category::active()->get() as $c) {
+            $home->assertSee(e(route('home', ['kategori' => $c->slug])).'#topics', false);
+        }
+
+        // An older category that already has a namesake is merged: its topics move, the old one goes.
+        $old = \App\Models\Category::create(['name' => 'Kesehatan']);
+        $topic = Topic::first();
+        $topic->update(['category_id' => $old->id]);
+        \App\Models\Category::syncDefaults();
+        $this->assertModelMissing($old);
+        $this->assertSame('Bimtek Kesehatan', $topic->fresh()->category->name);
     }
 
     public function test_post_thumbnail_upload_keeps_the_form_working(): void

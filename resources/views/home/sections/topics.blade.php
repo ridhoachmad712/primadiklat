@@ -26,6 +26,11 @@
                     :x-cloak="$loop->index >= $topicLimit"/>
             @endforeach
         </div>
+        <div x-show="cat && ! {{ \Illuminate\Support\Js::from($catalog->pluck('category.slug')->filter()->unique()->values()) }}.includes(cat)" x-cloak
+             class="card mt-6 flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <p class="text-slate-600">Tema untuk <strong class="text-slate-900" x-text="{{ \Illuminate\Support\Js::from($allCategories) }}[cat] ?? 'kategori ini'"></strong> disusun sesuai kebutuhan instansi. Tanyakan tema yang tersedia kepada admin.</p>
+            <a :href="{{ \Illuminate\Support\Js::from(wa_link('')) }} + encodeURIComponent('Halo Admin, saya ingin bertanya tentang ' + ({{ \Illuminate\Support\Js::from($allCategories) }}[cat] ?? 'bimtek') + '.')" target="_blank" rel="noopener" class="btn btn-wa shrink-0"><x-icon-whatsapp class="size-5"/> Tanya via WhatsApp</a>
+        </div>
         @if($catalog->count() > $topicLimit)
             <button type="button" @click="if (all || cat) { all = false; cat = null } else { all = true }" class="btn btn-outline mt-4 w-full sm:hidden" x-text="all || cat ? 'Tampilkan lebih sedikit' : 'Lihat semua {{ $catalog->count() }} tema'">Lihat semua {{ $catalog->count() }} tema</button>
         @endif

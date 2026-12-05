@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
 
         // Real base content (categories, FAQ, pages) shared with ProductionSeeder; the rest below is sample data.
         $this->call(ContentSeeder::class);
-        $categories = Category::orderBy('id')->get()->values();
+        $categories = Category::pluck('id', 'name');
 
         $priceSets = [
             [['name' => 'Tanpa Penginapan', 'price' => 4000000, 'note' => 'Kelas 2 hari, tanpa hotel'],
@@ -46,27 +46,27 @@ class DatabaseSeeder extends Seeder
                    ['Bali', 'Hotel Aston Kuta', 'Jl. Wana Segara No. 2-4, Kuta, Bali']];
 
         $titles = [
-            ['Bimtek Penyusunan Laporan Keuangan Pemerintah Daerah Berbasis SIPD', 0, 'bimtek'],
-            ['Diklat Sertifikasi Pengadaan Barang/Jasa Pemerintah Tingkat Dasar', 1, 'sertifikasi'],
-            ['Bimtek Digitalisasi Arsip dan Pengelolaan Arsip Elektronik', 2, 'bimtek'],
-            ['Bimtek Pengelolaan Dana Desa dan Pelaporan Siskeudes', 3, 'bimtek'],
-            ['Diklat Penyusunan SKP dan Manajemen Kinerja ASN', 4, 'diklat'],
-            ['Bimtek Penyusunan RKPD dan Renja Perangkat Daerah', 5, 'bimtek'],
-            ['Pelatihan Manajemen BLUD Puskesmas', 6, 'pelatihan'],
-            ['Workshop Persiapan Akreditasi Program Studi (IAPS 5.0)', 7, 'workshop'],
-            ['Bimtek E-Katalog Lokal dan Toko Daring Pemerintah', 1, 'bimtek'],
-            ['Bimtek Pengelolaan BUMDes yang Profesional dan Akuntabel', 3, 'bimtek'],
-            ['Bimtek Penatausahaan Barang Milik Daerah (BMD)', 0, 'bimtek'],
-            ['Diklat Kepemimpinan dan Manajemen Perubahan bagi Pejabat Pengawas', 4, 'diklat'],
+            ['Bimtek Penyusunan Laporan Keuangan Pemerintah Daerah Berbasis SIPD', 'Bimtek Keuangan', 'bimtek'],
+            ['Diklat Sertifikasi Pengadaan Barang/Jasa Pemerintah Tingkat Dasar', 'Bimtek Pengadaan Barang & Jasa', 'sertifikasi'],
+            ['Bimtek Digitalisasi Arsip dan Pengelolaan Arsip Elektronik', 'Bimtek Kearsipan', 'bimtek'],
+            ['Bimtek Pengelolaan Dana Desa dan Pelaporan Siskeudes', 'Bimtek Desa / Distrik', 'bimtek'],
+            ['Diklat Penyusunan SKP dan Manajemen Kinerja ASN', 'Bimtek Kepegawaian', 'diklat'],
+            ['Bimtek Penyusunan RKPD dan Renja Perangkat Daerah', 'Bimtek Pemerintah Daerah', 'bimtek'],
+            ['Pelatihan Manajemen BLUD Puskesmas', 'Bimtek BLU / BLUD', 'pelatihan'],
+            ['Workshop Persiapan Akreditasi Program Studi (IAPS 5.0)', 'Bimtek Perguruan Tinggi', 'workshop'],
+            ['Bimtek E-Katalog Lokal dan Toko Daring Pemerintah', 'Bimtek Pengadaan Barang & Jasa', 'bimtek'],
+            ['Bimtek Pengelolaan BUMDes yang Profesional dan Akuntabel', 'Bimtek BUMD / BUMDes', 'bimtek'],
+            ['Bimtek Penatausahaan Barang Milik Daerah (BMD)', 'Bimtek Aset & BMD', 'bimtek'],
+            ['Diklat Kepemimpinan dan Manajemen Perubahan bagi Pejabat Pengawas', 'Bimtek Kepegawaian', 'diklat'],
         ];
 
         $trainings = collect();
-        foreach ($titles as $i => [$title, $catIdx, $type]) {
+        foreach ($titles as $i => [$title, $categoryName, $type]) {
             $start = Carbon::today()->addDays(-30 + $i * 9)->next(Carbon::TUESDAY);
             $online = $i % 5 === 4;
             [$city, $venue, $address] = $cities[$i % count($cities)];
             $trainings->push(Training::updateOrCreate(['title' => $title], [
-                'category_id' => $categories[$catIdx]->id,
+                'category_id' => $categories[$categoryName],
                 'type' => $type,
                 'excerpt' => "Program {$type} intensif untuk meningkatkan pemahaman dan keterampilan teknis peserta sesuai regulasi terbaru.",
                 'description' => '<p>Kegiatan ini dirancang untuk membekali aparatur dengan pemahaman regulasi terbaru, praktik terbaik, dan keterampilan teknis yang langsung dapat diterapkan di instansi masing-masing.</p><p>Metode pembelajaran meliputi paparan narasumber, diskusi kasus, simulasi, dan tanya jawab interaktif bersama praktisi berpengalaman.</p><h3>Dasar Hukum</h3><ul><li>Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah</li><li>Peraturan Pemerintah Nomor 12 Tahun 2019 tentang Pengelolaan Keuangan Daerah</li><li>Peraturan perundang-undangan terkait lainnya</li></ul>',
