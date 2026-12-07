@@ -65,7 +65,7 @@
     </div>
 
     <div class="container-x max-w-3xl py-10">
-        <div class="prose prose-lg prose-slate max-w-none prose-headings:tracking-tight prose-a:text-brand-700 prose-img:rounded-2xl">
+        <div class="prose prose-lg prose-slate max-w-none prose-headings:tracking-tight prose-a:text-brand-700 prose-img:aspect-[4/3] prose-img:w-full prose-img:rounded-2xl prose-img:object-cover">
             {!! $post->content !!}
         </div>
 
