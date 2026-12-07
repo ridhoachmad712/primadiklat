@@ -142,7 +142,11 @@ class PostResource extends Resource
                             ->default(fn () => \App\Models\Category::where('name', 'Materi Bimtek Pilihan')->value('id')),
                     ]),
                     Section::make('Gambar')->schema([
-                        FileUpload::make('thumbnail')->hiddenLabel()->image()->imageEditor()->disk('public')->directory('posts')->maxSize(2048)->live(),
+                        FileUpload::make('thumbnail')->hiddenLabel()->image()->disk('public')->directory('posts')->maxSize(2048)->live()
+                            // Shown in a 4:3 frame on the site (centre-cropped); the editor (pencil icon) crops to exactly
+                            // that frame. No hard 4:3 validation, so any photo can still be uploaded as-is.
+                            ->imageEditor()->imageEditorAspectRatios(['4:3'])
+                            ->helperText('Gambar tampil dengan rasio 4:3. Klik ikon pensil untuk memilih bagian gambar yang ditampilkan.'),
                     ]),
                 ]),
             ]),
@@ -157,7 +161,7 @@ class PostResource extends Resource
         return $table
             ->defaultSort('published_at', 'desc')
             ->columns([
-                ImageColumn::make('thumbnail')->label('')->disk('public')->imageWidth(64)->imageHeight(40)->extraImgAttributes(['class' => 'rounded-md object-cover']),
+                ImageColumn::make('thumbnail')->label('')->disk('public')->imageWidth(64)->imageHeight(48)->extraImgAttributes(['class' => 'rounded-md object-cover']),
                 TextColumn::make('title')->label('Judul')->searchable()->weight('semibold')->wrap()
                     ->description(fn (Post $r) => $r->category_label),
                 TextColumn::make('seo_score')->label('Skor SEO')->alignCenter()->badge()

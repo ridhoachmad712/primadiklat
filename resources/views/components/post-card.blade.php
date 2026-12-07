@@ -1,6 +1,6 @@
 @props(['post'])
 <article class="group relative flex flex-col">
-    <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
+    <div class="aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
         @if($post->thumbnail_url)
             <img src="{{ $post->thumbnail_url }}" alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105">
         @else

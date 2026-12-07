@@ -58,8 +58,8 @@
         </div>
     </header>
 
-    <div class="container-x max-w-5xl">
-        <div class="aspect-[2/1] overflow-hidden rounded-3xl bg-slate-100">
+    <div class="container-x max-w-3xl">
+        <div class="aspect-[4/3] overflow-hidden rounded-3xl bg-slate-100">
             @if($post->thumbnail_url)<img src="{{ $post->thumbnail_url }}" alt="{{ $post->image_alt ?: $post->title }}" fetchpriority="high" class="size-full object-cover">@else<x-placeholder-cover :seed="$post->id + 2"/>@endif
         </div>
     </div>
