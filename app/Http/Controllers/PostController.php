@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Http\Request;
 
@@ -12,11 +13,13 @@ class PostController extends Controller
         $category = $request->query('kategori');
 
         return view('posts.index', [
-            'posts' => Post::published()
-                ->when($category && array_key_exists($category, Post::CATEGORIES), fn ($q) => $q->where('category', $category))
+            'posts' => Post::published()->with('category')
+                ->when($category, fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
                 ->paginate(9)
                 ->withQueryString(),
             'category' => $category,
+            // Only categories that have published material, so no filter leads to an empty page.
+            'categories' => Category::active()->whereHas('posts', fn ($q) => $q->published())->get(['name', 'slug']),
         ]);
     }
 
@@ -34,7 +37,7 @@ class PostController extends Controller
         return view('posts.show', [
             'post' => $post,
             'preview' => ! $isLive,
-            'latest' => Post::published()->whereKeyNot($post->id)->take(4)->get(),
+            'latest' => Post::published()->with('category')->whereKeyNot($post->id)->take(4)->get(),
         ]);
     }
 }

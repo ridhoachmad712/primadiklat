@@ -137,7 +137,9 @@ class PostResource extends Resource
                             ->disabled(fn () => static::isWriter())
                             ->helperText(fn () => static::isWriter() ? 'Artikel Anda disimpan sebagai draf dan ditinjau Editor sebelum terbit.' : null),
                         DateTimePicker::make('published_at')->label('Tanggal terbit')->default(now())->native(false),
-                        Select::make('category')->label('Kategori')->options(Post::CATEGORIES)->default('berita')->native(false),
+                        Select::make('category_id')->label('Kategori')->relationship('category', 'name', fn ($query) => $query->active())
+                            ->searchable()->preload()->required()->native(false)
+                            ->default(fn () => \App\Models\Category::where('name', 'Materi Bimtek Pilihan')->value('id')),
                     ]),
                     Section::make('Gambar')->schema([
                         FileUpload::make('thumbnail')->hiddenLabel()->image()->imageEditor()->disk('public')->directory('posts')->maxSize(2048)->live(),
@@ -169,7 +171,7 @@ class PostResource extends Resource
                 ToggleColumn::make('is_published')->label('Terbit')->disabled(fn () => static::isWriter()),
             ])
             ->filters([
-                SelectFilter::make('category')->label('Kategori')->options(Post::CATEGORIES),
+                SelectFilter::make('category_id')->label('Kategori')->relationship('category', 'name')->searchable()->preload(),
                 SelectFilter::make('is_published')->label('Status')->options(['0' => 'Draf / menunggu terbit', '1' => 'Terbit']),
                 SelectFilter::make('user_id')->label('Penulis')->relationship('author', 'name')->hidden(fn () => static::isWriter()),
             ])

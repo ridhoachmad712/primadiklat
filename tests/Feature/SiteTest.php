@@ -41,7 +41,7 @@ class SiteTest extends TestCase
 
         foreach ([
             '/', '/jadwal', '/jadwal?status=selesai', '/jadwal?kategori=bimtek-kearsipan&bulan='.now()->format('Y-m'),
-            '/kalender', '/kalender?bulan=2027-01', '/materi-bimtek', '/materi-bimtek?kategori=artikel', '/galeri',
+            '/kalender', '/kalender?bulan=2027-01', '/materi-bimtek', '/materi-bimtek?kategori=bimtek-keuangan', '/galeri',
             '/galeri/dokumentasi-uji', '/sertifikat', '/sertifikat?kode=TIDAK-ADA',
             '/kontak', '/faq', '/cari?q=bimtek', '/cari?q=makassar', '/tentang-kami', '/sitemap.xml',
             '/kegiatan', '/portofolio', '/portofolio?page=2', '/?kategori=bimtek-kearsipan', '/tema/'.Topic::first()->slug,
@@ -243,6 +243,27 @@ class SiteTest extends TestCase
         \App\Models\Category::syncDefaults();
         $this->assertModelMissing($old);
         $this->assertSame('Bimtek Kesehatan', $topic->fresh()->category->name);
+    }
+
+    public function test_materi_bimtek_uses_program_categories(): void
+    {
+        $keuangan = \App\Models\Category::where('name', 'Bimtek Keuangan')->firstOrFail();
+        $post = Post::published()->first();
+        $post->update(['category_id' => $keuangan->id]);
+
+        // Filters list only categories with published material, and filter by the category slug.
+        $this->get('/materi-bimtek')->assertOk()->assertSee(route('posts.index', ['kategori' => 'bimtek-keuangan']), false)
+            ->assertDontSee(route('posts.index', ['kategori' => 'bimtek-satpol-pp']), false);
+        $this->get('/materi-bimtek?kategori=bimtek-keuangan')->assertOk()->assertSee($post->title);
+        $this->get(route('posts.show', $post))->assertOk()->assertSee('Bimtek Keuangan');
+
+        // The admin form picks from the same categories.
+        $this->actingAs(User::where('role', User::ROLE_SUPER_ADMIN)->first());
+        Livewire::test(Resources\Posts\Pages\EditPost::class, ['record' => $post->getRouteKey()])
+            ->assertFormSet(['category_id' => $keuangan->id])
+            ->fillForm(['category_id' => \App\Models\Category::where('name', 'Bimtek Kearsipan')->value('id')])
+            ->call('save')->assertHasNoFormErrors();
+        $this->assertSame('Bimtek Kearsipan', $post->fresh()->category->name);
     }
 
     public function test_post_thumbnail_upload_keeps_the_form_working(): void
@@ -666,7 +687,7 @@ class SiteTest extends TestCase
 
         // Writes a draft: even if "publish" is forced, it stays unpublished.
         Livewire::test(Resources\Posts\Pages\CreatePost::class)
-            ->fillForm(['title' => 'Catatan Lapangan Bimtek Keuangan Desa', 'slug' => 'catatan-lapangan-bimtek-keuangan-desa', 'category' => 'artikel', 'content' => '<p>Isi artikel.</p>'])
+            ->fillForm(['title' => 'Catatan Lapangan Bimtek Keuangan Desa', 'slug' => 'catatan-lapangan-bimtek-keuangan-desa', 'category_id' => \App\Models\Category::where('name', 'Bimtek Keuangan')->value('id'), 'content' => '<p>Isi artikel.</p>'])
             ->call('create')->assertHasNoFormErrors();
         $draft = Post::where('slug', 'catatan-lapangan-bimtek-keuangan-desa')->firstOrFail();
         $this->assertSame($writer->id, $draft->user_id);

@@ -119,17 +119,17 @@ class DatabaseSeeder extends Seeder
         }
 
         $posts = [
-            ['Pemerintah Terbitkan Aturan Baru Pengelolaan Keuangan Daerah 2027', 'regulasi'],
-            ['Tips Lolos Ujian Sertifikasi Pengadaan Barang/Jasa Tingkat Dasar', 'artikel'],
-            ['Prima Diklat Gelar Bimtek Digitalisasi Arsip di Makassar', 'berita'],
-            ['Jadwal Bimtek dan Diklat Semester I Tahun 2027 Telah Dibuka', 'pengumuman'],
-            ['Mengenal SIPD RI dan Perannya dalam Perencanaan Daerah', 'artikel'],
-            ['5 Kesalahan Umum dalam Penyusunan SKP ASN', 'artikel'],
+            ['Pemerintah Terbitkan Aturan Baru Pengelolaan Keuangan Daerah 2027', 'Bimtek Keuangan'],
+            ['Tips Lolos Ujian Sertifikasi Pengadaan Barang/Jasa Tingkat Dasar', 'Bimtek Pengadaan Barang & Jasa'],
+            ['Prima Diklat Gelar Bimtek Digitalisasi Arsip di Makassar', 'Bimtek Kearsipan'],
+            ['Jadwal Bimtek dan Diklat Semester I Tahun 2027 Telah Dibuka', 'Materi Bimtek Pilihan'],
+            ['Mengenal SIPD RI dan Perannya dalam Perencanaan Daerah', 'Bimtek Pemerintah Daerah'],
+            ['5 Kesalahan Umum dalam Penyusunan SKP ASN', 'Bimtek Kepegawaian'],
         ];
         foreach ($posts as $i => [$title, $cat]) {
             Post::updateOrCreate(['title' => $title], [
                 'user_id' => $admin->id,
-                'category' => $cat,
+                'category_id' => $categories[$cat],
                 'excerpt' => 'Ringkasan informasi terbaru seputar peningkatan kompetensi aparatur dan regulasi yang perlu Anda ketahui.',
                 'content' => '<p>Peningkatan kompetensi aparatur menjadi kunci terwujudnya tata kelola pemerintahan yang baik. Artikel ini membahas poin-poin penting yang perlu diketahui oleh pengelola di instansi pemerintah.</p><h2>Poin Penting</h2><ul><li>Pemahaman regulasi yang berlaku</li><li>Penerapan praktik terbaik</li><li>Pemanfaatan teknologi informasi</li></ul><p>Untuk pendalaman materi, ikuti bimtek dan diklat yang diselenggarakan Prima Diklat bersama narasumber berpengalaman.</p>',
                 'is_published' => true,

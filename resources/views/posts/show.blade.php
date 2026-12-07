@@ -20,7 +20,7 @@
     <meta property="article:section" content="{{ $post->category_label }}">
     <script type="application/ld+json">{!! json_encode(array_filter([
         '@context' => 'https://schema.org',
-        '@type' => $post->category === 'berita' ? 'NewsArticle' : 'Article',
+        '@type' => 'Article',
         'headline' => \Illuminate\Support\Str::limit($post->meta_title ?: $post->title, 110, ''),
         'description' => $post->meta_description ?: $post->summary,
         'image' => [$post->thumbnail_url ?: (setting('og_image') ? storage_url(setting('og_image')) : route('og.default'))],
@@ -47,7 +47,7 @@
             <x-heroicon-m-chevron-right class="size-3.5 text-slate-300"/>
             <a href="{{ route('posts.index') }}" class="hover:text-brand-700">Materi Bimtek</a>
         </nav>
-        <a href="{{ route('posts.index', ['kategori' => $post->category]) }}" class="eyebrow">{{ $post->category_label }}</a>
+        @if($post->category)<a href="{{ route('posts.index', ['kategori' => $post->category->slug]) }}" class="eyebrow">{{ $post->category_label }}</a>@endif
         <h1 class="mt-3 text-3xl leading-tight font-extrabold sm:text-4xl">{{ $post->title }}</h1>
         <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
             <span>{{ $post->author?->name ?? setting('site_name') }}</span>

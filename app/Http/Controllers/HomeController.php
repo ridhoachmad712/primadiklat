@@ -35,7 +35,7 @@ class HomeController extends Controller
             'allCategories' => Category::active()->pluck('name', 'slug'),
             'cities' => $cities,
             'categories' => Category::active()->withCount(['topics' => fn ($q) => $q->where('is_active', true)])->get()->where('topics_count', '>', 0),
-            'posts' => $config->has('posts') ? Post::published()->take($limit('posts', 3))->get() : collect(),
+            'posts' => $config->has('posts') ? Post::published()->with('category')->take($limit('posts', 3))->get() : collect(),
             'testimonials' => $config->has('testimonials') ? Testimonial::active()->take($limit('testimonials', 3))->get() : collect(),
             'partners' => Partner::active()->get(),
             'legal' => Setting::legalItems(),

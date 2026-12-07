@@ -71,6 +71,11 @@ class Category extends Model
         return $this->hasMany(Training::class);
     }
 
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
     public function topics(): HasMany
     {
         return $this->hasMany(Topic::class);

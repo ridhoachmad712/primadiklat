@@ -13,15 +13,8 @@ class Post extends Model
 {
     use HasSlug;
 
-    public const CATEGORIES = [
-        'berita' => 'Berita',
-        'artikel' => 'Artikel',
-        'regulasi' => 'Info Regulasi',
-        'pengumuman' => 'Pengumuman',
-    ];
-
     protected $fillable = [
-        'user_id', 'title', 'slug', 'category', 'excerpt', 'content', 'thumbnail', 'is_published',
+        'user_id', 'title', 'slug', 'category_id', 'excerpt', 'content', 'thumbnail', 'is_published',
         'published_at', 'meta_title', 'meta_description', 'image_alt', 'noindex', 'focus_keyword',
     ];
 
@@ -43,6 +36,12 @@ class Post extends Model
         });
     }
 
+    /** One of the program categories (Bimtek & Training), shared with topics and classes. */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -62,7 +61,7 @@ class Post extends Model
 
     public function getCategoryLabelAttribute(): string
     {
-        return self::CATEGORIES[$this->category] ?? 'Berita';
+        return $this->category?->name ?? 'Materi Bimtek';
     }
 
     public function getSummaryAttribute(): string
