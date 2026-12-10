@@ -281,8 +281,19 @@ class SiteTest extends TestCase
             $png = $this->get($url)->assertOk()->assertHeader('content-type', 'image/png')->getContent();
             $this->assertSame([$size, $size], array_slice(getimagesizefromstring($png), 0, 2), $url);
         }
-        $this->get('/')->assertSee('<link rel="icon" href="'.url('favicon.ico').'?v=', false)
-            ->assertSee(url('apple-touch-icon.png'), false);
+        $ico = public_path('favicon.ico');
+        $before = is_file($ico) ? file_get_contents($ico) : null;
+        try {
+            @unlink($ico);
+            $this->get('/')->assertSee('<link rel="icon" href="'.url('favicon.ico').'?v=', false)
+                ->assertSee(url('apple-touch-icon.png'), false);
+
+            // The web server serves *.ico itself, so a page view writes the real 48px file.
+            $this->assertFileExists($ico);
+            $this->assertSame([48, 48], array_slice(getimagesize($ico), 0, 2));
+        } finally {
+            $before === null ? @unlink($ico) : file_put_contents($ico, $before);
+        }
     }
 
     public function test_post_thumbnail_upload_keeps_the_form_working(): void

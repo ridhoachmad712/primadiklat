@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Storage;
  * favicon uploaded under Pengaturan Situs (or the logo). Google Search only shows a
  * favicon it can crawl at a stable URL, square and a multiple of 48px, so every size is
  * resized onto a square canvas here and cached on disk per uploaded file.
+ *
+ * Hostinger's web server answers *.ico itself without reaching Laravel, so /favicon.ico is
+ * also written as a real file in public/ (not in git) and refreshed when the icon changes.
  */
 class FaviconController extends Controller
 {
@@ -24,17 +27,12 @@ class FaviconController extends Controller
             return response()->file(public_path('favicon.svg'), ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=86400']);
         }
 
-        $disk = Storage::disk('public');
-        $path = 'favicons/'.md5($source.'|'.$disk->lastModified($source)).'-'.$size.'.png';
-        if (! $disk->exists($path)) {
-            $png = $this->resize($disk->get($source), $size);
-            if ($png === null) {
-                return redirect(storage_url($source));
-            }
-            $disk->put($path, $png);
+        $png = static::png($source, $size);
+        if ($png === null) {
+            return redirect(storage_url($source));
         }
 
-        return response($disk->get($path), 200, [
+        return response($png, 200, [
             'Content-Type' => 'image/png',
             'Cache-Control' => 'public, max-age=86400',
         ]);
@@ -53,15 +51,51 @@ class FaviconController extends Controller
         return null;
     }
 
-    /** Short token that changes when the icon is replaced, so browsers fetch the new one. */
+    /**
+     * Short token that changes when the icon is replaced, so browsers fetch the new one.
+     * Also keeps public/favicon.ico in step with the uploaded icon (the layout calls this once per page).
+     */
     public static function version(): string
     {
         $source = static::source();
+        $version = $source ? substr(md5($source.'|'.Storage::disk('public')->lastModified($source)), 0, 8) : 'svg';
+        static::publishIco($source, $version);
 
-        return $source ? substr(md5($source), 0, 8) : 'svg';
+        return $version;
     }
 
-    private function resize(string $bytes, int $size): ?string
+    /** Write the 48px icon to public/favicon.ico when it is missing or out of date. */
+    public static function publishIco(?string $source, string $version): void
+    {
+        $file = public_path('favicon.ico');
+        $marker = 'favicons/published-ico.txt';
+        $disk = Storage::disk('public');
+        if (! $source || (is_file($file) && $disk->exists($marker) && $disk->get($marker) === $version)) {
+            return;
+        }
+        $png = static::png($source, 48);
+        if ($png !== null && @file_put_contents($file, $png) !== false) {
+            $disk->put($marker, $version);
+        }
+    }
+
+    /** The icon as a square PNG of the given size, cached on disk per uploaded file. */
+    public static function png(string $source, int $size): ?string
+    {
+        $disk = Storage::disk('public');
+        $path = 'favicons/'.md5($source.'|'.$disk->lastModified($source)).'-'.$size.'.png';
+        if (! $disk->exists($path)) {
+            $png = static::resize($disk->get($source), $size);
+            if ($png === null) {
+                return null;
+            }
+            $disk->put($path, $png);
+        }
+
+        return $disk->get($path);
+    }
+
+    private static function resize(string $bytes, int $size): ?string
     {
         $src = @imagecreatefromstring($bytes);
         if (! $src) {
