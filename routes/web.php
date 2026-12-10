@@ -65,4 +65,6 @@ Route::get('/tentang-kami', [PageController::class, 'about'])->name('about');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/{file}', \App\Http\Controllers\FaviconController::class)
+    ->whereIn('file', array_keys(\App\Http\Controllers\FaviconController::SIZES))->name('favicon');
 Route::get('/og-image.png', [SeoController::class, 'ogImage'])->name('og.default');

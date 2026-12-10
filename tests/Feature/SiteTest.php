@@ -266,6 +266,25 @@ class SiteTest extends TestCase
         $this->assertSame('Bimtek Kearsipan', $post->fresh()->category->name);
     }
 
+    public function test_favicon_is_served_at_root_urls_in_google_sizes(): void
+    {
+        Storage::fake('public');
+
+        // No upload yet: the bundled SVG.
+        $this->get('/favicon.ico')->assertOk()->assertHeader('content-type', 'image/svg+xml');
+
+        // An uploaded 331x331 icon is resized to squares that are multiples of 48 (as Google asks).
+        Storage::disk('public')->put('settings/icon.png', UploadedFile::fake()->image('icon.png', 331, 331)->getContent());
+        \App\Models\Setting::setMany(['favicon' => 'settings/icon.png']);
+
+        foreach (['/favicon.ico' => 48, '/favicon-96x96.png' => 96, '/favicon-192x192.png' => 192, '/apple-touch-icon.png' => 180] as $url => $size) {
+            $png = $this->get($url)->assertOk()->assertHeader('content-type', 'image/png')->getContent();
+            $this->assertSame([$size, $size], array_slice(getimagesizefromstring($png), 0, 2), $url);
+        }
+        $this->get('/')->assertSee('<link rel="icon" href="'.url('favicon.ico').'?v=', false)
+            ->assertSee(url('apple-touch-icon.png'), false);
+    }
+
     public function test_post_thumbnail_upload_keeps_the_form_working(): void
     {
         Storage::fake('public');

@@ -26,7 +26,11 @@
     <meta property="og:locale" content="id_ID">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="{{ \App\Support\BrandPalette::shades(setting('brand_color'))[600] }}">
-    <link rel="icon" href="{{ setting('favicon') ? storage_url(setting('favicon')) : asset('favicon.svg') }}">
+    @php $iconV = \App\Http\Controllers\FaviconController::version(); @endphp
+    <link rel="icon" href="{{ url('favicon.ico') }}?v={{ $iconV }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ url('favicon-96x96.png') }}?v={{ $iconV }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url('favicon-192x192.png') }}?v={{ $iconV }}">
+    <link rel="apple-touch-icon" href="{{ url('apple-touch-icon.png') }}?v={{ $iconV }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
