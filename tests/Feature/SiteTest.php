@@ -206,17 +206,17 @@ class SiteTest extends TestCase
         $this->get('/halaman/tentang-kami')->assertStatus(301)->assertRedirect(route('about'));
         $this->get('/tema')->assertStatus(301)->assertRedirect('/portofolio');
 
-        // Topic detail pages are gone: old links open the home catalog filtered to the topic's category.
+        // Topic detail pages are gone: old links open the Materi Bimtek of the topic's category.
         $this->get('/tema/'.$topic->slug)->assertStatus(301)
-            ->assertRedirect(route('home', ['kategori' => $topic->category->slug]).'#topics');
-        $this->get('/tema/tema-yang-sudah-dihapus')->assertStatus(301)->assertRedirect(route('home').'#topics');
+            ->assertRedirect(route('posts.index', ['kategori' => $topic->category->slug]));
+        $this->get('/tema/tema-yang-sudah-dihapus')->assertStatus(301)->assertRedirect(route('posts.index'));
 
-        // Daftar buttons open a WhatsApp chat with the chosen topic pre-filled; no link to the old form is left.
+        // Daftar buttons open a WhatsApp chat; no link to the old form is left.
         $this->get('/')->assertOk()
-            ->assertSee(e(daftar_link($topic->title)), false)
+            ->assertSee(e(daftar_link()), false)
             ->assertDontSee(url('/daftar').'"', false)
             ->assertDontSee(url('/tema/'), false)
-            ->assertDontSee('Bimtek &amp; Training', false);
+            ->assertDontSee('x-data="{ menu: false }"', false); // no category dropdown in the header
         $this->get('/')->assertOk()->assertSee('Materi Bimtek')->assertSee('Tentang Kami')->assertDontSee('/in-house-training', false);
         $this->get('/tentang-kami')->assertOk()->assertSee('Tentang '.setting('site_name'));
 
@@ -236,11 +236,10 @@ class SiteTest extends TestCase
         $categories = \App\Models\Category::active()->pluck('name')->all();
         $this->assertSame(\App\Models\Category::DEFAULTS, $categories);
 
-        // The home catalog can filter by every category (?kategori=slug); an empty one offers WhatsApp.
-        $home = $this->get('/?kategori=bimtek-satpol-pp')->assertOk()->assertSee('Tanya via WhatsApp')
-            ->assertSee(e(route('home', ['kategori' => \App\Models\Category::active()->first()->slug])).'#topics', false);
+        // The home page lists every category, each opening its Materi Bimtek; one without materi offers to ask the admin.
+        $home = $this->get('/')->assertOk()->assertSee('Pilih Kategori Bimtek &amp; Training', false)->assertSee('Tanya admin');
         foreach (\App\Models\Category::active()->get() as $c) {
-            $home->assertSee($c->slug, false);
+            $home->assertSee(e(route('posts.index', ['kategori' => $c->slug])), false);
         }
 
         // An older category that already has a namesake is merged: its topics move, the old one goes.
@@ -315,6 +314,10 @@ class SiteTest extends TestCase
             ->assertSee('Jadwal 2027')->assertSee('Kategori bimtek')
             ->getContent();
         $this->assertSame(2, substr_count($html, storage_url('settings/logo.png')));
+
+        // Logo heights are set in the admin (clamped to a sensible range).
+        \App\Models\Setting::setMany(['logo_height' => '56', 'logo_height_footer' => '500']);
+        $this->get('/')->assertSee('--logo-h: 56px', false)->assertSee('--logo-h: 120px', false);
 
         // Materi Bimtek on the home page uses the 4:3 thumbnail cards.
         $posts = substr($html, strpos($html, 'id="posts"'));
@@ -492,7 +495,7 @@ class SiteTest extends TestCase
 
     public function test_homepage_shows_legal_and_contacts_from_settings(): void
     {
-        $this->get('/')->assertOk()->assertSee('Pilih Tema Sesuai Kebutuhan Instansi')
+        $this->get('/')->assertOk()->assertSee('Pilih Kategori Bimtek')
             ->assertDontSee('PT Prima Diklat Uji')
             ->assertDontSee('Alumni peserta'); // no fabricated numbers by default
 
@@ -548,10 +551,16 @@ class SiteTest extends TestCase
             ->getContent();
 
         $this->assertLessThan(strpos($html, 'id="topics"'), strpos($html, 'id="posts"'), 'News should render before topics.');
-        // The limit is how many topics show before "Semua tema"; the rest are rendered hidden (x-cloak) for in-place filtering.
+        // The limit is how many categories show before "Semua kategori"; the rest are rendered hidden (x-cloak).
         $topicsHtml = substr($html, strpos($html, 'id="topics"'), strpos($html, 'id="trust"') - strpos($html, 'id="topics"'));
-        $this->assertSame(2, preg_match_all('/<article(?![^>]*x-cloak)/', $topicsHtml));
-        $this->assertSame(Topic::active()->count(), substr_count($topicsHtml, '<article'));
+        $links = preg_match_all('/<a href="[^"]*materi-bimtek\?kategori=[^"]*"/', $topicsHtml);
+        $this->assertSame(\App\Models\Category::active()->count(), $links);
+        $this->assertSame($links - 2, preg_match_all('/<a href="[^"]*materi-bimtek\?kategori=[^"]*"\s+x-show="all" x-cloak/', $topicsHtml));
+
+        // Materi Bimtek: 8 posts (4x2), image and title only.
+        $postsHtml = substr($html, strpos($html, 'id="posts"'), strpos($html, 'id="topics"') - strpos($html, 'id="posts"'));
+        $this->assertSame(min(8, Post::published()->count()), substr_count($postsHtml, '<article'));
+        $this->assertStringNotContainsString(e(Post::published()->first()->summary), $postsHtml);
 
         // Settings page re-opens with the saved order.
         Livewire::test(Settings::class)->assertOk();

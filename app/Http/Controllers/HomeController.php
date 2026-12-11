@@ -19,6 +19,7 @@ class HomeController extends Controller
         $year = $openDates->first()?->start_date->year ?? now()->year;
         $topics = Topic::active()->with('category')->get();
         $cities = Venue::active()->get()->groupBy('city');
+        $categories = Category::active()->withCount(['posts' => fn ($q) => $q->published()])->get();
         $config = collect(Setting::homeSections())->where('enabled', true)->keyBy('key');
         $limit = fn (string $key, int $fallback) => $config->get($key)['limit'] ?? $fallback;
 
@@ -27,14 +28,12 @@ class HomeController extends Controller
             'openDates' => $openDates,
             'yearCount' => ScheduleDate::active()->whereYear('start_date', $year)->count(),
             'topics' => $topics,
-            // Featured first, then admin sort order.
-            'featuredTopics' => $topics->values()->sortBy(fn ($t, $i) => [$t->is_featured ? 0 : 1, $i])->take($limit('topics', 6))->values(),
-            // The whole catalog, featured first: the home section shows the first few and filters the rest in place.
-            'catalog' => $topics->values()->sortBy(fn ($t, $i) => [$t->is_featured ? 0 : 1, $i])->values(),
-            'topicLimit' => $limit('topics', 6),
-            'allCategories' => Category::active()->pluck('name', 'slug'),
+            // Program categories (admin order), each opening its Materi Bimtek; the section shows the first few.
+            'homeCategories' => $categories,
+            'categoryLimit' => $limit('topics', 12),
+            // Hero shortcuts: the categories with the most materi.
+            'popularCategories' => $categories->where('posts_count', '>', 0)->sortByDesc('posts_count')->take(4)->values(),
             'cities' => $cities,
-            'categories' => Category::active()->withCount(['topics' => fn ($q) => $q->where('is_active', true)])->get()->where('topics_count', '>', 0),
             'posts' => $config->has('posts') ? Post::published()->with('category')->take($limit('posts', 3))->get() : collect(),
             'testimonials' => $config->has('testimonials') ? Testimonial::active()->take($limit('testimonials', 3))->get() : collect(),
             'partners' => Partner::active()->get(),
@@ -45,7 +44,7 @@ class HomeController extends Controller
                 'Tahun pengalaman' => filled(setting('stat_years')) ? (int) setting('stat_years').'+' : null,
                 'Kota pelaksanaan' => $cities->count() ?: null,
                 'Jadwal '.$year => ScheduleDate::active()->whereYear('start_date', $year)->count() ?: null,
-                'Kategori bimtek' => Category::active()->count() ?: null,
+                'Kategori bimtek' => $categories->count() ?: null,
             ]),
         ];
 

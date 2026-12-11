@@ -23,10 +23,11 @@
 </div>
 
 <header x-data="{ open: false, search: false }" class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
-    <div class="container-x flex h-16 items-center justify-between gap-4">
+    <div class="container-x flex min-h-16 items-center justify-between gap-4 py-1.5">
         <a href="{{ route('home') }}" class="tap flex shrink-0 items-center gap-2.5" aria-label="{{ setting('site_name') }}">
             @if(setting('logo'))
-                <img src="{{ storage_url(setting('logo')) }}" alt="{{ setting('site_name') }}" class="h-9 w-auto">
+                <img src="{{ storage_url(setting('logo')) }}" alt="{{ setting('site_name') }}" class="h-(--logo-h) max-h-12 w-auto sm:max-h-none"
+                     style="--logo-h: {{ max(24, min(80, (int) setting('logo_height', 36))) }}px">
             @else
                 <span class="grid size-9 place-items-center rounded-xl bg-brand-600 text-white">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>

@@ -21,11 +21,11 @@ Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedule.inde
 // The topic catalog lives on the home page; the old /tema list became the portfolio.
 Route::permanentRedirect('/tema', '/portofolio');
 Route::get('/portofolio', [PortfolioController::class, 'index'])->name('portfolio');
-// Topic detail pages were removed: old links open the home catalog, filtered to the topic's category.
+// Topic detail pages were removed: old links open the Materi Bimtek of the topic's category.
 Route::get('/tema/{slug}', function (string $slug) {
     $category = \App\Models\Topic::where('slug', $slug)->first()?->category;
 
-    return redirect(route('home', array_filter(['kategori' => $category?->slug])).'#topics', 301);
+    return redirect(route('posts.index', array_filter(['kategori' => $category?->slug])), 301);
 });
 // Registration for the open schedule happens over WhatsApp; the old form URL sends visitors there.
 Route::get('/daftar', fn () => redirect()->away(daftar_link()));

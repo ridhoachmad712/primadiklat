@@ -12,7 +12,8 @@
         <div class="col-span-2 lg:col-span-4">
             @if(setting('logo'))
                 <a href="{{ route('home') }}" class="inline-block" aria-label="{{ setting('site_name') }}">
-                    <img src="{{ storage_url(setting('logo')) }}" alt="{{ setting('site_name') }}" class="h-12 w-auto" loading="lazy">
+                    <img src="{{ storage_url(setting('logo')) }}" alt="{{ setting('site_name') }}" class="h-(--logo-h) w-auto" loading="lazy"
+                         style="--logo-h: {{ max(24, min(120, (int) setting('logo_height_footer', 48))) }}px">
                 </a>
             @else
             <div class="flex items-center gap-2.5">
@@ -36,7 +37,7 @@
             <h3 class="text-sm font-semibold text-white">Program</h3>
             <ul class="mt-4 space-y-2.5 text-sm pointer-coarse:space-y-0">
                 @foreach($footerCategories as $c)
-                    <li><a href="{{ route('home', ['kategori' => $c->slug]) }}#topics" class="tap hover:text-white">{{ $c->name }}</a></li>
+                    <li><a href="{{ route('posts.index', ['kategori' => $c->slug]) }}" class="tap hover:text-white">{{ $c->name }}</a></li>
                 @endforeach
             </ul>
         </div>

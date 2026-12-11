@@ -53,6 +53,8 @@ class Setting extends Model
         'contacts' => '[]',
         'og_image' => '',
         'logo' => '',
+        'logo_height' => 36,
+        'logo_height_footer' => 48,
         'favicon' => '',
         'notify_email' => '',
         'about_short' => 'Lembaga penyelenggara pelatihan dan bimbingan teknis yang berfokus pada peningkatan kompetensi SDM aparatur dan profesional.',
@@ -115,8 +117,8 @@ class Setting extends Model
      * in Settings; `limit` is null for sections that show a fixed set.
      */
     public const HOME_SECTIONS = [
-        'topics' => ['label' => 'Katalog Tema', 'eyebrow' => 'Tema Bimtek', 'title' => 'Pilih Tema Sesuai Kebutuhan Instansi',
-            'intro' => 'Setiap tema dapat diikuti pada seluruh tanggal dan kota pelaksanaan. Tema belum tersedia? Usulkan saat mendaftar.', 'limit' => 6, 'max' => 12],
+        'topics' => ['label' => 'Kategori Bimtek', 'eyebrow' => 'Kategori', 'title' => 'Pilih Kategori Bimtek & Training',
+            'intro' => 'Temukan materi bimtek sesuai bidang tugas instansi Anda.', 'limit' => 12, 'max' => 40],
         'trust' => ['label' => 'Legalitas & Kepercayaan', 'eyebrow' => 'Legalitas', 'title' => 'Lembaga Resmi, Dipercaya Instansi',
             'intro' => 'Legalitas lembaga dan rekam jejak kami dalam peningkatan kompetensi aparatur.', 'limit' => null, 'max' => null],
         'testimonials' => ['label' => 'Testimoni', 'eyebrow' => 'Testimoni', 'title' => 'Apa Kata Alumni Peserta',
@@ -124,7 +126,7 @@ class Setting extends Model
         'contacts' => ['label' => 'Narahubung', 'eyebrow' => 'Narahubung', 'title' => 'Ada Pertanyaan? Hubungi Kami Langsung',
             'intro' => 'Konsultasi tema, jadwal, biaya kontribusi, maupun pendaftaran.', 'limit' => null, 'max' => null],
         'posts' => ['label' => 'Materi Bimtek', 'eyebrow' => 'Publikasi', 'title' => 'Materi Bimtek Terbaru',
-            'intro' => '', 'limit' => 3, 'max' => 6],
+            'intro' => '', 'limit' => 8, 'max' => 16],
     ];
 
     /** Stored section config merged with defaults: known keys only, new sections appended, all fields present. */

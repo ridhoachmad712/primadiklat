@@ -75,6 +75,12 @@ class Settings extends Page
                             FileUpload::make('logo')->label('Logo')->image()->disk('public')->directory('settings')->maxSize(1024),
                             FileUpload::make('favicon')->label('Favicon')->image()->disk('public')->directory('settings')->maxSize(256),
                         ]),
+                        Grid::make(2)->schema([
+                            TextInput::make('logo_height')->label('Tinggi logo di menu atas')->numeric()->minValue(24)->maxValue(80)->suffix('px')
+                                ->default(36)->helperText('Standar 36 px (24–80). Di layar HP dibatasi paling tinggi 48 px.'),
+                            TextInput::make('logo_height_footer')->label('Tinggi logo di footer')->numeric()->minValue(24)->maxValue(120)->suffix('px')
+                                ->default(48)->helperText('Standar 48 px (24–120).'),
+                        ]),
                         FileUpload::make('og_image')->label('Gambar saat dibagikan (opsional)')->image()->disk('public')->directory('settings')
                             ->maxSize(2048)->imageEditor()->imageEditorAspectRatios(['1.91:1'])
                             ->helperText('Tampil saat tautan dibagikan ke WhatsApp/Facebook untuk halaman tanpa gambar sendiri. Ukuran ideal 1200×630 px. Jika kosong, dibuat otomatis dari nama situs dan warna utama.'),
