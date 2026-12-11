@@ -56,7 +56,7 @@
                 <div class="chip-row mt-5 items-center text-sm">
                     <span class="text-slate-500">Populer:</span>
                     @foreach($featuredTopics->take(4) as $tp)
-                        <a href="{{ route('topics.show', $tp) }}" class="tap rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand-300 hover:text-brand-700">{{ \Illuminate\Support\Str::of($tp->title)->replaceMatches('/^(Bimtek|Diklat|Workshop|Pelatihan)\s+/i', '')->limit(30) }}</a>
+                        <a href="{{ route('home', array_filter(['kategori' => $tp->category?->slug])) }}#topics" class="tap rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-brand-300 hover:text-brand-700">{{ \Illuminate\Support\Str::of($tp->title)->replaceMatches('/^(Bimtek|Diklat|Workshop|Pelatihan)\s+/i', '')->limit(30) }}</a>
                     @endforeach
                 </div>
             @endif

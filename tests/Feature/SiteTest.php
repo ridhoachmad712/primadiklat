@@ -44,7 +44,7 @@ class SiteTest extends TestCase
             '/kalender', '/kalender?bulan=2027-01', '/materi-bimtek', '/materi-bimtek?kategori=bimtek-keuangan', '/galeri',
             '/galeri/dokumentasi-uji', '/sertifikat', '/sertifikat?kode=TIDAK-ADA',
             '/kontak', '/faq', '/cari?q=bimtek', '/cari?q=makassar', '/tentang-kami', '/sitemap.xml',
-            '/kegiatan', '/portofolio', '/portofolio?page=2', '/?kategori=bimtek-kearsipan', '/tema/'.Topic::first()->slug,
+            '/kegiatan', '/portofolio', '/portofolio?page=2', '/?kategori=bimtek-kearsipan',
             '/jadwal?tahun=2027',
             route('trainings.show', $training, false), route('registrations.create', $training, false),
             route('posts.show', $post, false),
@@ -206,10 +206,17 @@ class SiteTest extends TestCase
         $this->get('/halaman/tentang-kami')->assertStatus(301)->assertRedirect(route('about'));
         $this->get('/tema')->assertStatus(301)->assertRedirect('/portofolio');
 
+        // Topic detail pages are gone: old links open the home catalog filtered to the topic's category.
+        $this->get('/tema/'.$topic->slug)->assertStatus(301)
+            ->assertRedirect(route('home', ['kategori' => $topic->category->slug]).'#topics');
+        $this->get('/tema/tema-yang-sudah-dihapus')->assertStatus(301)->assertRedirect(route('home').'#topics');
+
         // Daftar buttons open a WhatsApp chat with the chosen topic pre-filled; no link to the old form is left.
-        $this->get('/tema/'.$topic->slug)->assertOk()
+        $this->get('/')->assertOk()
             ->assertSee(e(daftar_link($topic->title)), false)
-            ->assertDontSee(url('/daftar').'"', false);
+            ->assertDontSee(url('/daftar').'"', false)
+            ->assertDontSee(url('/tema/'), false)
+            ->assertDontSee('Bimtek &amp; Training', false);
         $this->get('/')->assertOk()->assertSee('Materi Bimtek')->assertSee('Tentang Kami')->assertDontSee('/in-house-training', false);
         $this->get('/tentang-kami')->assertOk()->assertSee('Tentang '.setting('site_name'));
 
@@ -229,11 +236,11 @@ class SiteTest extends TestCase
         $categories = \App\Models\Category::active()->pluck('name')->all();
         $this->assertSame(\App\Models\Category::DEFAULTS, $categories);
 
-        // Every category is in the menu and opens the home catalog filtered to it; an empty one offers WhatsApp.
-        $home = $this->get('/?kategori=bimtek-satpol-pp')->assertOk()->assertSee('Bimtek &amp; Training', false)
-            ->assertSee('Tanya via WhatsApp');
+        // The home catalog can filter by every category (?kategori=slug); an empty one offers WhatsApp.
+        $home = $this->get('/?kategori=bimtek-satpol-pp')->assertOk()->assertSee('Tanya via WhatsApp')
+            ->assertSee(e(route('home', ['kategori' => \App\Models\Category::active()->first()->slug])).'#topics', false);
         foreach (\App\Models\Category::active()->get() as $c) {
-            $home->assertSee(e(route('home', ['kategori' => $c->slug])).'#topics', false);
+            $home->assertSee($c->slug, false);
         }
 
         // An older category that already has a namesake is merged: its topics move, the old one goes.
