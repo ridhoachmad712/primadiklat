@@ -17,7 +17,7 @@
                 <span class="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-700"><x-icon-whatsapp class="size-6"/></span>
                 <div class="min-w-0 flex-1">
                     <p class="font-semibold text-slate-900">Admin {{ setting('site_name') }}</p>
-                    <p class="text-xs text-slate-500">{{ setting('phone') }} · {{ setting('email') }}</p>
+                    <p class="text-xs text-slate-500">{{ phone_display(setting('phone')) }} · {{ setting('email') }}</p>
                 </div>
                 <a href="{{ wa_link() }}" target="_blank" rel="noopener" class="btn btn-wa shrink-0 !px-3 !py-2">Chat</a>
             </div>

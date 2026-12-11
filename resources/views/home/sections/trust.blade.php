@@ -26,7 +26,7 @@
 
         <div class="flex flex-col justify-center">
             @if($stats)
-                <dl @class(['grid gap-2 sm:gap-4', 'grid-cols-3' => count($stats) === 3, 'grid-cols-2' => count($stats) === 2, 'max-w-xs' => count($stats) === 1, 'max-w-2xl' => ! $legal])>
+                <dl @class(['grid gap-2 sm:gap-4', 'grid-cols-3' => count($stats) >= 3, 'grid-cols-2' => count($stats) === 2, 'max-w-xs' => count($stats) === 1, 'max-w-2xl' => ! $legal])>
                     @foreach($stats as $label => $value)
                         <div class="rounded-2xl border border-slate-200 bg-white p-3 text-center sm:p-5">
                             <dd class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{{ $value }}</dd>

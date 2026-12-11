@@ -34,7 +34,7 @@
         <td>
             <div class="org">PRIMA <span>DIKLAT</span></div>
             <div class="tag">{{ setting('site_tagline') }}</div>
-            <div class="tag">{{ setting('address') }} · Telp. {{ setting('phone') }} · {{ setting('email') }}</div>
+            <div class="tag">{{ setting('address') }} · Telp. {{ phone_display(setting('phone')) }} · {{ setting('email') }}</div>
         </td>
     </tr>
 </table>

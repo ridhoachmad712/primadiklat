@@ -303,6 +303,27 @@ class SiteTest extends TestCase
         }
     }
 
+    public function test_home_page_tidy_up(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('settings/logo.png', UploadedFile::fake()->image('logo.png', 200, 60)->getContent());
+        \App\Models\Setting::setMany(['logo' => 'settings/logo.png', 'phone' => '6285111046439']);
+
+        $html = $this->get('/')->assertOk()
+            // Phone written the way people read it; the uploaded logo in the header and the footer.
+            ->assertSee('0851-1104-6439')->assertDontSee('6285111046439')
+            ->assertSee('Jadwal 2027')->assertSee('Kategori bimtek')
+            ->getContent();
+        $this->assertSame(2, substr_count($html, storage_url('settings/logo.png')));
+
+        // Materi Bimtek on the home page uses the 4:3 thumbnail cards.
+        $posts = substr($html, strpos($html, 'id="posts"'));
+        $this->assertStringContainsString('aspect-[4/3]', $posts);
+
+        $this->assertSame('0812-3456-7890', phone_display('+6281234567890'));
+        $this->assertSame('(021) 555-1234', phone_display('(021) 555-1234'));
+    }
+
     public function test_post_thumbnail_upload_keeps_the_form_working(): void
     {
         Storage::fake('public');

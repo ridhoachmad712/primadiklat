@@ -34,7 +34,7 @@
             <div class="card space-y-3 p-5 text-sm">
                 <p class="font-bold text-slate-900">Kantor</p>
                 @if(setting('address'))<p class="flex gap-3"><x-heroicon-o-map-pin class="mt-0.5 size-4 shrink-0 text-slate-400"/> <span>{{ setting('address') }}</span></p>@endif
-                @if(setting('phone'))<p class="flex gap-3"><x-heroicon-o-phone class="mt-0.5 size-4 shrink-0 text-slate-400"/> <span>{{ setting('phone') }}</span></p>@endif
+                @if(setting('phone'))<p class="flex gap-3"><x-heroicon-o-phone class="mt-0.5 size-4 shrink-0 text-slate-400"/> <span>{{ phone_display(setting('phone')) }}</span></p>@endif
                 @if(setting('email'))<p class="flex gap-3"><x-heroicon-o-envelope class="mt-0.5 size-4 shrink-0 text-slate-400"/> <a href="mailto:{{ setting('email') }}" class="hover:text-brand-700">{{ setting('email') }}</a></p>@endif
                 @if(setting('office_hours'))<p class="flex gap-3"><x-heroicon-o-clock class="mt-0.5 size-4 shrink-0 text-slate-400"/> <span>{{ setting('office_hours') }}</span></p>@endif
                 <div class="flex flex-wrap gap-2 pt-2">

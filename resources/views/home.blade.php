@@ -1,5 +1,8 @@
 @extends('layouts.app')
 
+{{-- The last section already has its own bottom padding. --}}
+@section('flush_footer', '1')
+
 @section('content')
 @php
     $topicIndex = $topics->map(fn ($t) => ['t' => $t->title, 's' => $t->slug])->values();

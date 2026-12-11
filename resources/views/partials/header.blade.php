@@ -11,7 +11,7 @@
 <div class="hidden border-b border-slate-100 bg-slate-50 text-xs text-slate-500 md:block">
     <div class="container-x flex h-9 items-center justify-between">
         <div class="flex items-center gap-5">
-            <span class="inline-flex items-center gap-1.5"><x-heroicon-o-phone class="size-3.5"/> {{ setting('phone') }}</span>
+            <span class="inline-flex items-center gap-1.5"><x-heroicon-o-phone class="size-3.5"/> {{ phone_display(setting('phone')) }}</span>
             <span class="inline-flex items-center gap-1.5"><x-heroicon-o-envelope class="size-3.5"/> {{ setting('email') }}</span>
             <span class="inline-flex items-center gap-1.5"><x-heroicon-o-clock class="size-3.5"/> {{ setting('office_hours') }}</span>
         </div>

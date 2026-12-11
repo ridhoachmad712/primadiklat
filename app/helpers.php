@@ -47,6 +47,31 @@ if (! function_exists('daftar_link')) {
     }
 }
 
+if (! function_exists('phone_display')) {
+    /**
+     * A phone number as people write it: 6285111046439 becomes 0851-1104-6439. Numbers the
+     * admin already formatted (spaces, dashes, brackets) are shown unchanged.
+     */
+    function phone_display(?string $phone): string
+    {
+        $phone = trim((string) $phone);
+        if (! preg_match('/^\+?\d{9,15}$/', $phone)) {
+            return $phone;
+        }
+        $digits = ltrim($phone, '+');
+        if (str_starts_with($digits, '62')) {
+            $digits = '0'.substr($digits, 2);
+        }
+        if (! str_starts_with($digits, '08')) {
+            return $phone;
+        }
+
+        $rest = substr($digits, 4);
+
+        return substr($digits, 0, 4).'-'.(strlen($rest) > 6 ? substr($rest, 0, 4).'-'.substr($rest, 4) : $rest);
+    }
+}
+
 if (! function_exists('roman_month')) {
     function roman_month(int $month): string
     {

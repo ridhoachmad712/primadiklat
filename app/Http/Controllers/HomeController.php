@@ -44,6 +44,8 @@ class HomeController extends Controller
                 'Alumni peserta' => filled(setting('stat_alumni')) ? number_format((int) setting('stat_alumni'), 0, ',', '.').'+' : null,
                 'Tahun pengalaman' => filled(setting('stat_years')) ? (int) setting('stat_years').'+' : null,
                 'Kota pelaksanaan' => $cities->count() ?: null,
+                'Jadwal '.$year => ScheduleDate::active()->whereYear('start_date', $year)->count() ?: null,
+                'Kategori bimtek' => Category::active()->count() ?: null,
             ]),
         ];
 

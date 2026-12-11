@@ -9,7 +9,7 @@
     <div class="space-y-4 lg:col-span-2">
         @foreach([
             ['heroicon-o-chat-bubble-left-right', 'WhatsApp', setting('whatsapp'), wa_link()],
-            ['heroicon-o-phone', 'Telepon', setting('phone'), 'tel:'.preg_replace('/\D/', '', (string) setting('phone'))],
+            ['heroicon-o-phone', 'Telepon', phone_display(setting('phone')), 'tel:'.preg_replace('/\D/', '', (string) setting('phone'))],
             ['heroicon-o-envelope', 'Email', setting('email'), 'mailto:'.setting('email')],
             ['heroicon-o-map-pin', 'Alamat', setting('address'), null],
             ['heroicon-o-clock', 'Jam layanan', setting('office_hours'), null],

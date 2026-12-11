@@ -41,7 +41,7 @@ Setelah transfer, unggah bukti pembayaran melalui halaman status pendaftaran ber
 Lihat Status & Unggah Bukti Bayar
 </x-mail::button>
 
-Pertanyaan? Hubungi kami di {{ setting('phone') }} atau WhatsApp {{ setting('whatsapp') }}.
+Pertanyaan? Hubungi kami di {{ phone_display(setting('phone')) }} atau WhatsApp {{ setting('whatsapp') }}.
 
 Salam,<br>
 {{ setting('site_name') }}
